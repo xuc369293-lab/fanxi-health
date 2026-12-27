@@ -1,0 +1,3213 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+  <meta name="theme-color" content="#FFF9F2" />
+  <title>🧸 杋嘻的健康小屋 | Fanxi’s Cozy Health</title>
+
+  <!-- Google Fonts: 圆润可爱字体 -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+SC:wght@400;500;600;700&family=Nunito:wght@500;600;700;800&family=ZCOOL+KuaiLe&display=swap" rel="stylesheet" />
+
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            cream: { DEFAULT: '#FFF9F2', card: '#FFFDF9', soft: '#FBF3E8' },
+            pinkcozy: { DEFAULT: '#FFD9E2', light: '#FFF0F4', coral: '#F3828E', deep: '#E06472' },
+            skycozy: { DEFAULT: '#DCEEFF', light: '#EEF6FF', deep: '#6FA9E8' },
+            mintcozy: { DEFAULT: '#D9F3E7', light: '#EDFBF3', deep: '#5EB890' },
+            caramel: { DEFAULT: '#C88E5E', light: '#E3B891', dark: '#9B683E' },
+            cocoa: { DEFAULT: '#5A4336', muted: '#8A6F5E', light: '#B49A8B' },
+            honey: { DEFAULT: '#FFF3D1', deep: '#E8B34B' },
+            lavender: { DEFAULT: '#EFE6FF', deep: '#9D7EE0' },
+          },
+          fontFamily: {
+            sans: ['"Nunito"', '"Noto Sans SC"', 'system-ui', 'sans-serif'],
+            cute: ['"ZCOOL KuaiLe"', '"Nunito"', '"Noto Sans SC"', 'sans-serif'],
+          },
+          boxShadow: {
+            cozy: '0 8px 24px -6px rgba(155, 104, 62, 0.10), 0 2px 8px -2px rgba(155, 104, 62, 0.06)',
+            cozyLg: '0 14px 36px -8px rgba(155, 104, 62, 0.14), 0 4px 12px -2px rgba(155, 104, 62, 0.07)',
+            pill: '0 6px 18px -4px rgba(243, 130, 142, 0.28)',
+            nav: '0 -4px 24px rgba(90, 67, 54, 0.08)',
+          },
+          borderRadius: {
+            cozy: '24px',
+            cozyLg: '28px',
+          }
+        }
+      }
+    };
+  </script>
+
+  <!-- Lucide Icons -->
+  <script src="https://unpkg.com/lucide@latest/dist/umd/lucide.min.js"></script>
+  <!-- Chart.js -->
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.3/dist/chart.umd.min.js"></script>
+
+  <style>
+    :root {
+      --bg-cream: #FFF9F2;
+      --safe-top: env(safe-area-inset-top, 0px);
+      --safe-bottom: env(safe-area-inset-bottom, 0px);
+    }
+
+    * {
+      -webkit-tap-highlight-color: transparent;
+      box-sizing: border-box;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      background:
+        radial-gradient(circle at 12% 10%, rgba(255, 217, 226, 0.45) 0%, transparent 40%),
+        radial-gradient(circle at 88% 12%, rgba(220, 238, 255, 0.45) 0%, transparent 42%),
+        radial-gradient(circle at 50% 92%, rgba(217, 243, 231, 0.40) 0%, transparent 45%),
+        #FFF9F2;
+      color: #5A4336;
+      font-family: "Nunito", "Noto Sans SC", system-ui, sans-serif;
+      min-height: 100vh;
+      overflow-x: hidden;
+    }
+
+    /* 细腻滚动条 */
+    ::-webkit-scrollbar { width: 6px; height: 6px; }
+    ::-webkit-scrollbar-track { background: transparent; }
+    ::-webkit-scrollbar-thumb { background: rgba(200, 142, 94, 0.28); border-radius: 999px; }
+
+    /* 隐藏滚动条的横向胶囊栏 */
+    .no-scrollbar::-webkit-scrollbar { display: none; }
+    .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+
+    /* 主容器 iPhone 安全区适配 */
+    .app-shell {
+      padding-top: max(12px, var(--safe-top));
+      padding-bottom: calc(96px + var(--safe-bottom));
+    }
+
+    /* 底部悬浮毛玻璃导航栏 */
+    .bottom-nav {
+      padding-bottom: max(10px, var(--safe-bottom));
+      background: rgba(255, 253, 249, 0.88);
+      backdrop-filter: blur(18px);
+      -webkit-backdrop-filter: blur(18px);
+      border-top: 1px solid rgba(255, 217, 226, 0.65);
+    }
+
+    /* 柔和卡片 */
+    .cozy-card {
+      background: rgba(255, 253, 249, 0.94);
+      border: 1px solid rgba(255, 226, 214, 0.72);
+      border-radius: 24px;
+      box-shadow: 0 8px 24px -6px rgba(155, 104, 62, 0.09), 0 2px 8px -2px rgba(155, 104, 62, 0.04);
+      transition: transform 0.18s ease, box-shadow 0.18s ease;
+    }
+    .cozy-card-interactive:active { transform: scale(0.98); }
+
+    /* 杋嘻动态呼吸与姿势动画 */
+    @keyframes fanxiBounce {
+      0%, 100% { transform: translateY(0px) scale(1, 1); }
+      40% { transform: translateY(-10px) scale(0.98, 1.03); }
+      75% { transform: translateY(-2px) scale(1.02, 0.98); }
+    }
+    @keyframes fanxiBreathe {
+      0%, 100% { transform: scale(1, 1) translateY(0); }
+      50% { transform: scale(1.025, 0.985) translateY(2px); }
+    }
+    @keyframes fanxiSip {
+      0%, 100% { transform: rotate(0deg) translateY(0); }
+      50% { transform: rotate(-3deg) translateY(-3px); }
+    }
+    @keyframes fanxiPop {
+      0% { transform: scale(1); }
+      30% { transform: scale(1.08, 0.92) translateY(4px); }
+      60% { transform: scale(0.95, 1.07) translateY(-12px); }
+      100% { transform: scale(1) translateY(0); }
+    }
+    @keyframes floatSlow {
+      0%, 100% { transform: translateY(0px) rotate(0deg); opacity: 0.9; }
+      50% { transform: translateY(-8px) rotate(6deg); opacity: 1; }
+    }
+    @keyframes zzzFloat {
+      0% { transform: translate(0, 0) scale(0.8); opacity: 0; }
+      30% { opacity: 1; }
+      100% { transform: translate(12px, -22px) scale(1.15); opacity: 0; }
+    }
+    @keyframes pageFade {
+      from { opacity: 0; transform: translateY(8px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    @keyframes waveWater {
+      0% { transform: translateX(0); }
+      100% { transform: translateX(-50%); }
+    }
+
+    .anim-happy { animation: fanxiBounce 2.2s ease-in-out infinite; }
+    .anim-sleep, .anim-period, .anim-pajama { animation: fanxiBreathe 3.2s ease-in-out infinite; }
+    .anim-drink { animation: fanxiSip 2.6s ease-in-out infinite; }
+    .anim-belly, .anim-eat { animation: fanxiBreathe 2.4s ease-in-out infinite; }
+    .anim-pop { animation: fanxiPop 0.55s cubic-bezier(0.34, 1.56, 0.64, 1) !important; }
+    .anim-float { animation: floatSlow 3.2s ease-in-out infinite; }
+    .anim-zzz-1 { animation: zzzFloat 2.6s ease-in-out infinite; }
+    .anim-zzz-2 { animation: zzzFloat 2.6s ease-in-out 0.9s infinite; }
+    .page-enter { animation: pageFade 0.28s ease-out; }
+
+    /* 情绪气泡 */
+    .speech-bubble {
+      position: relative;
+      background: #FFFDF9;
+      border: 1.5px solid #FFD9E2;
+      border-radius: 22px;
+      box-shadow: 0 8px 20px -6px rgba(243, 130, 142, 0.2);
+    }
+    .speech-bubble::after {
+      content: '';
+      position: absolute;
+      bottom: -8px;
+      left: 50%;
+      transform: translateX(-50%) rotate(45deg);
+      width: 14px;
+      height: 14px;
+      background: #FFFDF9;
+      border-right: 1.5px solid #FFD9E2;
+      border-bottom: 1.5px solid #FFD9E2;
+    }
+
+    /* 日历单元格 */
+    .cal-day {
+      aspect-ratio: 1 / 1;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      border-radius: 14px;
+      font-size: 13px;
+      font-weight: 600;
+      position: relative;
+      transition: all 0.15s ease;
+      cursor: pointer;
+    }
+    .cal-day:active { transform: scale(0.92); }
+
+    /* 水杯水位容器 */
+    .cup-wave-wrap {
+      position: relative;
+      overflow: hidden;
+      border-radius: 14px 14px 28px 28px;
+      border: 3px solid #B7D9F7;
+      background: rgba(255, 255, 255, 0.8);
+    }
+    .cup-wave-fill {
+      position: absolute;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      background: linear-gradient(180deg, #9FD0FF 0%, #6FA9E8 100%);
+      transition: height 0.6s cubic-bezier(0.34, 1.2, 0.64, 1);
+    }
+
+    /* 聊天消息气泡 */
+    .chat-user {
+      background: linear-gradient(135deg, #FFD9E2 0%, #FFC7D5 100%);
+      color: #5A4336;
+      border-radius: 20px 20px 6px 20px;
+    }
+    .chat-fanxi {
+      background: #FFFDF9;
+      border: 1.5px solid #F6E4D6;
+      color: #5A4336;
+      border-radius: 20px 20px 20px 6px;
+    }
+
+    /* 范围滑块温柔风格 */
+    input[type="range"].cozy-range {
+      -webkit-appearance: none;
+      appearance: none;
+      height: 8px;
+      border-radius: 999px;
+      background: #FFE5EB;
+      outline: none;
+    }
+    input[type="range"].cozy-range::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      width: 22px;
+      height: 22px;
+      border-radius: 50%;
+      background: #F3828E;
+      border: 3px solid #FFFDF9;
+      box-shadow: 0 3px 8px rgba(243, 130, 142, 0.4);
+      cursor: pointer;
+    }
+
+    /* 弹窗动画 */
+    @keyframes modalIn {
+      from { opacity: 0; transform: scale(0.94) translateY(12px); }
+      to { opacity: 1; transform: scale(1) translateY(0); }
+    }
+    .modal-pop { animation: modalIn 0.22s cubic-bezier(0.34, 1.3, 0.64, 1); }
+
+    /* 场景背景 */
+    .scene-morning { background: linear-gradient(180deg, #EEF6FF 0%, #FFF7EC 60%, #FFF0F4 100%); }
+    .scene-day { background: linear-gradient(180deg, #E8F4FF 0%, #FFFDF7 55%, #EDFBF3 100%); }
+    .scene-evening { background: linear-gradient(180deg, #FFE8DF 0%, #FFF2E6 55%, #FFE6EE 100%); }
+    .scene-night { background: linear-gradient(180deg, #E7E9FA 0%, #F2ECFA 55%, #FFF2F5 100%); }
+  </style>
+</head>
+<body class="antialiased selection:bg-pinkcozy selection:text-cocoa">
+
+  <!-- 应用根容器：手机端全宽，电脑端优雅居中 -->
+  <div id="app" class="app-shell max-w-5xl mx-auto px-3.5 sm:px-6">
+    <!-- 顶部全局品牌与快捷操作栏（精简温柔） -->
+    <header class="flex items-center justify-between gap-2 py-2.5 px-1 mb-2">
+      <button onclick="navigate('home')" class="flex items-center gap-2.5 text-left group">
+        <div class="w-10 h-10 rounded-2xl bg-gradient-to-br from-pinkcozy-light via-white to-honey flex items-center justify-center shadow-cozy border border-pinkcozy/70 group-active:scale-95 transition">
+          <span class="text-xl leading-none">🧸</span>
+        </div>
+        <div>
+          <h1 class="font-cute text-lg sm:text-xl leading-tight text-cocoa tracking-wide">杋嘻的健康小屋</h1>
+          <p class="text-[11px] font-semibold text-cocoa-muted tracking-wider uppercase -mt-0.5">Fanxi’s Cozy Health</p>
+        </div>
+      </button>
+
+      <div class="flex items-center gap-1.5">
+        <button onclick="navigate('reminders')" title="提醒设置" class="relative w-9 h-9 rounded-2xl bg-cream-card border border-pinkcozy/60 shadow-cozy flex items-center justify-center text-cocoa-muted hover:text-pinkcozy-coral transition active:scale-95">
+          <i data-lucide="bell" class="w-4 h-4"></i>
+          <span id="reminder-dot" class="hidden absolute top-1.5 right-1.5 w-2 h-2 rounded-full bg-pinkcozy-coral"></span>
+        </button>
+        <button onclick="navigate('settings')" title="用户设置与隐私" class="w-9 h-9 rounded-2xl bg-cream-card border border-pinkcozy/60 shadow-cozy flex items-center justify-center text-cocoa-muted hover:text-caramel transition active:scale-95">
+          <i data-lucide="settings" class="w-4 h-4"></i>
+        </button>
+      </div>
+    </header>
+
+    <!-- 记录子导航胶囊（仅在记录相关 6 个页面时显示） -->
+    <div id="records-subnav" class="hidden mb-3 sticky top-2 z-20">
+      <div class="flex items-center gap-1.5 overflow-x-auto no-scrollbar p-1.5 rounded-full bg-cream-card/90 backdrop-blur-md border border-pinkcozy/60 shadow-cozy">
+        <button data-sub="weight" onclick="navigate('weight')" class="subnav-btn shrink-0 px-3.5 py-1.5 rounded-full text-xs font-bold transition flex items-center gap-1">⚖️ 体重</button>
+        <button data-sub="food" onclick="navigate('food')" class="subnav-btn shrink-0 px-3.5 py-1.5 rounded-full text-xs font-bold transition flex items-center gap-1">🍙 饮食</button>
+        <button data-sub="water" onclick="navigate('water')" class="subnav-btn shrink-0 px-3.5 py-1.5 rounded-full text-xs font-bold transition flex items-center gap-1">💧 饮水</button>
+        <button data-sub="habits" onclick="navigate('habits')" class="subnav-btn shrink-0 px-3.5 py-1.5 rounded-full text-xs font-bold transition flex items-center gap-1">🌙 习惯</button>
+        <button data-sub="diary" onclick="navigate('diary')" class="subnav-btn shrink-0 px-3.5 py-1.5 rounded-full text-xs font-bold transition flex items-center gap-1">📖 日记</button>
+        <button data-sub="stats" onclick="navigate('stats')" class="subnav-btn shrink-0 px-3.5 py-1.5 rounded-full text-xs font-bold transition flex items-center gap-1">📈 统计</button>
+      </div>
+    </div>
+
+    <!-- 主内容渲染区域（12 个页面动态切换） -->
+    <main id="main-view" class="page-enter"></main>
+  </div>
+
+  <!-- 底部固定毛玻璃主导航栏（5 个核心入口） -->
+  <nav class="bottom-nav fixed bottom-0 left-0 right-0 z-40 shadow-nav">
+    <div class="max-w-lg mx-auto grid grid-cols-5 px-2 pt-2">
+      <button data-nav="home" onclick="navigate('home')" class="nav-btn flex flex-col items-center justify-center gap-0.5 py-1 rounded-2xl transition">
+        <span class="nav-icon text-xl leading-none transition-transform">🏠</span>
+        <span class="nav-label text-[11px] font-bold">首页</span>
+      </button>
+      <button data-nav="records" onclick="navigate(lastRecordTab || 'weight')" class="nav-btn flex flex-col items-center justify-center gap-0.5 py-1 rounded-2xl transition">
+        <span class="nav-icon text-xl leading-none transition-transform">📊</span>
+        <span class="nav-label text-[11px] font-bold">记录</span>
+      </button>
+      <button data-nav="period" onclick="navigate('period')" class="nav-btn flex flex-col items-center justify-center gap-0.5 py-1 rounded-2xl transition">
+        <span class="nav-icon text-xl leading-none transition-transform">🌷</span>
+        <span class="nav-label text-[11px] font-bold">经期</span>
+      </button>
+      <button data-nav="chat" onclick="navigate('chat')" class="nav-btn flex flex-col items-center justify-center gap-0.5 py-1 rounded-2xl transition">
+        <span class="nav-icon text-xl leading-none transition-transform">💬</span>
+        <span class="nav-label text-[11px] font-bold">杋嘻</span>
+      </button>
+      <button data-nav="room" onclick="navigate('room')" class="nav-btn flex flex-col items-center justify-center gap-0.5 py-1 rounded-2xl transition">
+        <span class="nav-icon text-xl leading-none transition-transform">🧸</span>
+        <span class="nav-label text-[11px] font-bold">小屋</span>
+      </button>
+    </div>
+  </nav>
+
+  <!-- 通用温柔弹窗 Modal 容器 -->
+  <div id="modal-root" class="hidden fixed inset-0 z-50 flex items-end sm:items-center justify-center p-0 sm:p-4">
+    <div class="absolute inset-0 bg-cocoa/30 backdrop-blur-[3px]" onclick="closeModal()"></div>
+    <div id="modal-box" class="modal-pop relative z-10 w-full sm:max-w-md max-h-[88vh] overflow-y-auto bg-cream-card rounded-t-[28px] sm:rounded-[28px] p-5 pb-7 sm:pb-6 shadow-cozyLg border border-pinkcozy/70"></div>
+  </div>
+
+  <!-- 温柔 Toast 提示容器 -->
+  <div id="toast-root" class="fixed top-4 left-1/2 -translate-x-1/2 z-[60] flex flex-col items-center gap-2 pointer-events-none w-[92%] max-w-sm"></div>
+
+  <!-- SVG 全局渐变定义（用于3D软萌棉花糖/黏土质感杋嘻） -->
+  <svg width="0" height="0" class="absolute">
+    <defs>
+      <!-- 奶油白超蓬松大圆脑袋立体渐变 -->
+      <radialGradient id="fx-fluff" cx="42%" cy="32%" r="68%">
+        <stop offset="0%" stop-color="#FFFDF8" />
+        <stop offset="68%" stop-color="#FDF4E3" />
+        <stop offset="100%" stop-color="#EFE0C6" />
+      </radialGradient>
+      <!-- 焦糖棕色身体渐变 -->
+      <radialGradient id="fx-body" cx="40%" cy="28%" r="72%">
+        <stop offset="0%" stop-color="#DDA676" />
+        <stop offset="55%" stop-color="#C88E5E" />
+        <stop offset="100%" stop-color="#A66D40" />
+      </radialGradient>
+      <!-- 小熊耳朵外圈焦糖棕 -->
+      <radialGradient id="fx-ear" cx="35%" cy="30%" r="70%">
+        <stop offset="0%" stop-color="#E2AC7D" />
+        <stop offset="100%" stop-color="#BA7E4D" />
+      </radialGradient>
+      <!-- 小熊内耳深棕 -->
+      <radialGradient id="fx-ear-in" cx="50%" cy="40%" r="65%">
+        <stop offset="0%" stop-color="#9A6641" />
+        <stop offset="100%" stop-color="#764B2C" />
+      </radialGradient>
+      <!-- 肚子珊瑚粉大爱心 -->
+      <radialGradient id="fx-heart" cx="38%" cy="30%" r="70%">
+        <stop offset="0%" stop-color="#FFA6AF" />
+        <stop offset="55%" stop-color="#F3828E" />
+        <stop offset="100%" stop-color="#DE6472" />
+      </radialGradient>
+      <!-- 黑褐色亮晶晶眼睛 -->
+      <radialGradient id="fx-eye" cx="35%" cy="28%" r="75%">
+        <stop offset="0%" stop-color="#4B3A33" />
+        <stop offset="100%" stop-color="#1E1613" />
+      </radialGradient>
+      <!-- 暖宝宝热水袋 -->
+      <radialGradient id="fx-hotpack" cx="35%" cy="30%" r="70%">
+        <stop offset="0%" stop-color="#FFDCE3" />
+        <stop offset="100%" stop-color="#F5A6B5" />
+      </radialGradient>
+      <!-- 柔和投影滤镜 -->
+      <filter id="fx-shadow" x="-15%" y="-15%" width="130%" height="130%">
+        <feDropShadow dx="0" dy="5" stdDeviation="4.5" flood-color="#9B683E" flood-opacity="0.16" />
+      </filter>
+    </defs>
+  </svg>
+
+  <script>
+    /* =========================================================================
+     * 🧸 杋嘻的健康小屋 | Fanxi’s Cozy Health
+     * 完整单页核心逻辑：数据持久化 / 本地时区日期 / 动态SVG角色 / 12个页面 / AI聊天
+     * ========================================================================= */
+
+    const STORAGE_KEY = 'fanxi_health_v1';
+    const RECORD_PAGES = ['weight', 'food', 'water', 'habits', 'diary', 'stats'];
+
+    // 当前导航状态
+    let currentPage = 'home';
+    let lastRecordTab = 'weight';
+    let selectedFoodDate = '';
+    let selectedMealFilter = 'all';
+    let selectedDiaryDate = '';
+    let selectedCalMonth = null; // { y, m } 经期日历
+    let selectedWeightCalMonth = null; // { y, m } 体重日历
+    let selectedWeightRange = 30;
+    let activeCharts = {}; // 管理 Chart.js 实例，防止内存泄漏与重影
+    let foodSearchQuery = '';
+    let foodCategoryFilter = 'all';
+    let lastInteractAt = 0;
+
+    /* ----------------------- 1. 本地时区日期工具函数 ----------------------- */
+    function toLocalDateStr(date = new Date()) {
+      const y = date.getFullYear();
+      const m = String(date.getMonth() + 1).padStart(2, '0');
+      const d = String(date.getDate()).padStart(2, '0');
+      return `${y}-${m}-${d}`;
+    }
+    function toLocalTimeStr(date = new Date()) {
+      const h = String(date.getHours()).padStart(2, '0');
+      const m = String(date.getMinutes()).padStart(2, '0');
+      return `${h}:${m}`;
+    }
+    function parseLocalDate(str) {
+      const [y, m, d] = str.split('-').map(Number);
+      return new Date(y, m - 1, d);
+    }
+    function diffDays(dateStrA, dateStrB) {
+      const a = parseLocalDate(dateStrA);
+      const b = parseLocalDate(dateStrB);
+      return Math.round((a - b) / 86400000);
+    }
+    function addDays(dateStr, n) {
+      const d = parseLocalDate(dateStr);
+      d.setDate(d.getDate() + n);
+      return toLocalDateStr(d);
+    }
+    function formatDisplayDate(dateStr) {
+      const d = parseLocalDate(dateStr);
+      const weeks = ['星期日', '星期一', '星期二', '星期三', '星期四', '星期五', '星期六'];
+      return `${d.getFullYear()}年${d.getMonth() + 1}月${d.getDate()}日 ${weeks[d.getDay()]}`;
+    }
+    function uid(prefix = 'id') {
+      return `${prefix}_${Date.now()}_${Math.random().toString(36).slice(2, 7)}`;
+    }
+    function esc(str = '') {
+      return String(str)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;');
+    }
+
+    /* ----------------------- 2. 预置韩国日常与中餐食物基础数据库（均标注估算） ----------------------- */
+    const DEFAULT_FOOD_DB = [
+      // 韩国料理
+      { id: 'f_kimbap', name: '紫菜包饭', category: '韩餐', unit: '1卷(约220g)', kcal: 330, protein: 9, fat: 8, carb: 54, fav: false },
+      { id: 'f_kimchi_rice', name: '泡菜炒饭', category: '韩餐', unit: '1碗(约300g)', kcal: 480, protein: 12, fat: 14, carb: 76, fav: false },
+      { id: 'f_tteok', name: '辣炒年糕', category: '韩餐', unit: '1份(约250g)', kcal: 430, protein: 8, fat: 6, carb: 86, fav: false },
+      { id: 'f_chicken_orig', name: '原味炸鸡', category: '韩餐', unit: '3块(约200g)', kcal: 540, protein: 34, fat: 34, carb: 24, fav: false },
+      { id: 'f_chicken_yang', name: '调味甜辣炸鸡', category: '韩餐', unit: '3块(约230g)', kcal: 620, protein: 32, fat: 34, carb: 46, fav: false },
+      { id: 'f_bibimbap', name: '韩式拌饭', category: '韩餐', unit: '1碗(约380g)', kcal: 520, protein: 18, fat: 13, carb: 82, fav: false },
+      { id: 'f_kimchi_soup', name: '泡菜汤（含米饭）', category: '韩餐', unit: '1套', kcal: 460, protein: 20, fat: 14, carb: 63, fav: false },
+      { id: 'f_budae', name: '部队锅（个人份）', category: '韩餐', unit: '1份', kcal: 610, protein: 24, fat: 26, carb: 68, fav: false },
+      { id: 'f_ramen', name: '韩式拉面', category: '韩餐', unit: '1包(煮好)', kcal: 500, protein: 10, fat: 16, carb: 78, fav: false },
+      { id: 'f_onigiri', name: '便利店三角饭团', category: '韩餐', unit: '1个(约110g)', kcal: 190, protein: 4, fat: 4, carb: 34, fav: false },
+      { id: 'f_dosirak', name: '便利店便当', category: '韩餐', unit: '1盒(约420g)', kcal: 680, protein: 24, fat: 22, carb: 95, fav: false },
+      { id: 'f_sundubu', name: '嫩豆腐汤（含米饭）', category: '韩餐', unit: '1套', kcal: 440, protein: 22, fat: 12, carb: 60, fav: false },
+      // 中餐与主食
+      { id: 'f_rice', name: '白米饭', category: '中餐', unit: '1小碗(约150g)', kcal: 174, protein: 4, fat: 0.5, carb: 39, fav: false },
+      { id: 'f_tomato_egg', name: '番茄炒蛋', category: '中餐', unit: '1盘(约200g)', kcal: 220, protein: 12, fat: 14, carb: 12, fav: false },
+      { id: 'f_xiaolongbao', name: '小笼包', category: '中餐', unit: '4个(约140g)', kcal: 290, protein: 12, fat: 14, carb: 28, fav: false },
+      { id: 'f_dumpling', name: '猪肉白菜水饺', category: '中餐', unit: '8个(约200g)', kcal: 380, protein: 16, fat: 14, carb: 46, fav: false },
+      { id: 'f_malatang', name: '麻辣烫（均衡配菜）', category: '中餐', unit: '1碗(约450g)', kcal: 560, protein: 24, fat: 28, carb: 52, fav: false },
+      { id: 'f_suanlafen', name: '酸辣粉', category: '中餐', unit: '1碗', kcal: 420, protein: 7, fat: 14, carb: 66, fav: false },
+      { id: 'f_beef_noodle', name: '红烧牛肉面', category: '中餐', unit: '1碗', kcal: 580, protein: 26, fat: 18, carb: 76, fav: false },
+      { id: 'f_chicken_rice', name: '鸡腿饭', category: '中餐', unit: '1份', kcal: 640, protein: 30, fat: 20, carb: 82, fav: false },
+      { id: 'f_soymilk', name: '原味豆浆', category: '饮品', unit: '1杯(300ml)', kcal: 100, protein: 8, fat: 4, carb: 8, fav: false },
+      // 饮品
+      { id: 'f_milk', name: '全脂牛奶', category: '饮品', unit: '1杯(250ml)', kcal: 160, protein: 8, fat: 9, carb: 12, fav: false },
+      { id: 'f_americano', name: '冰美式咖啡（无糖）', category: '饮品', unit: '1杯(355ml)', kcal: 15, protein: 0.5, fat: 0, carb: 2, fav: false },
+      { id: 'f_latte', name: '拿铁咖啡（不加糖）', category: '饮品', unit: '1杯(355ml)', kcal: 150, protein: 8, fat: 8, carb: 12, fav: false },
+      { id: 'f_vanilla_latte', name: '香草拿铁', category: '饮品', unit: '1杯(355ml)', kcal: 230, protein: 7, fat: 8, carb: 32, fav: false },
+      // 水果与面包零食
+      { id: 'f_apple', name: '苹果', category: '水果', unit: '1个中号(约180g)', kcal: 95, protein: 0.5, fat: 0.3, carb: 25, fav: false },
+      { id: 'f_banana', name: '香蕉', category: '水果', unit: '1根(约120g)', kcal: 105, protein: 1.3, fat: 0.4, carb: 27, fav: false },
+      { id: 'f_strawberry', name: '草莓', category: '水果', unit: '10颗(约150g)', kcal: 48, protein: 1, fat: 0.4, carb: 11, fav: false },
+      { id: 'f_orange', name: '橘子', category: '水果', unit: '2个(约160g)', kcal: 75, protein: 1, fat: 0.2, carb: 18, fav: false },
+      { id: 'f_toast', name: '吐司面包', category: '面包零食', unit: '2片(约80g)', kcal: 210, protein: 7, fat: 3, carb: 38, fav: false },
+      { id: 'f_croissant', name: '黄油可颂', category: '面包零食', unit: '1个(约60g)', kcal: 240, protein: 5, fat: 13, carb: 26, fav: false },
+      { id: 'f_redbean_bun', name: '红豆包', category: '面包零食', unit: '1个(约90g)', kcal: 260, protein: 6, fat: 4, carb: 49, fav: false },
+      { id: 'f_chips', name: '薯片', category: '面包零食', unit: '1小袋(约45g)', kcal: 240, protein: 3, fat: 15, carb: 24, fav: false },
+      { id: 'f_cookies', name: '黄油饼干', category: '面包零食', unit: '4片(约40g)', kcal: 200, protein: 2, fat: 10, carb: 25, fav: false },
+      { id: 'f_choco', name: '牛奶巧克力', category: '面包零食', unit: '4小块(约30g)', kcal: 165, protein: 2, fat: 10, carb: 17, fav: false },
+      { id: 'f_yogurt', name: '无糖希腊酸奶', category: '面包零食', unit: '1杯(约120g)', kcal: 120, protein: 10, fat: 6, carb: 5, fav: false },
+    ];
+
+    /* ----------------------- 3. 杋嘻养成小屋可解锁装备清单 ----------------------- */
+    const WARDROBE_ITEMS = [
+      // 衣服与头饰
+      { id: 'none_wear', type: 'wear', name: '自然软毛', icon: '🐻', cost: 0, desc: '原本就超可爱的软萌杋嘻' },
+      { id: 'berry_hat', type: 'wear', name: '草莓贝雷帽', icon: '🍓', cost: 0, desc: '戴上就是甜度满分的小草莓熊' },
+      { id: 'mint_hoodie', type: 'wear', name: '薄荷卫衣', icon: '🧥', cost: 30, desc: '温柔清新的薄荷绿小卫衣' },
+      { id: 'pink_bow', type: 'wear', name: '粉粉蝴蝶结', icon: '🎀', cost: 20, desc: '软乎乎的大蝴蝶结发饰' },
+      { id: 'round_glasses', type: 'wear', name: '圆框小眼镜', icon: '👓', cost: 40, desc: '假装很聪明的小狗熊学霸' },
+      { id: 'daisy_crown', type: 'wear', name: '小雏菊花环', icon: '🌼', cost: 60, desc: '春天般治愈的小花花' },
+      { id: 'star_cape', type: 'wear', name: '星星披风', icon: '✨', cost: 90, desc: '夜晚守护姐姐的星光披风' },
+      { id: 'cream_pajama', type: 'wear', name: '奶油睡衣', icon: '🛌', cost: 50, desc: '软绵绵适合睡前拥抱' },
+      // 小毯子
+      { id: 'blanket_cream', type: 'blanket', name: '奶油格纹毯', icon: '🧺', cost: 0, desc: '暖烘烘的基础款小毯子' },
+      { id: 'blanket_pink', type: 'blanket', name: '樱花粉云朵毯', icon: '🌸', cost: 35, desc: '像睡在粉色棉花糖上一样' },
+      { id: 'blanket_mint', type: 'blanket', name: '薄荷小草毯', icon: '🌿', cost: 55, desc: '清爽又安心的治愈薄荷色' },
+      // 房间装饰
+      { id: 'dec_lamp', type: 'decor', name: '暖光台灯', icon: '🛋️', cost: 0, desc: '角落里温柔的暖黄色灯光' },
+      { id: 'dec_plant', type: 'decor', name: '龟背竹小盆栽', icon: '🪴', cost: 25, desc: '给小屋带来一点小绿意' },
+      { id: 'dec_cloud', type: 'decor', name: '云朵挂饰', icon: '☁️', cost: 45, desc: '飘在空中的软绵绵小云朵' },
+      { id: 'dec_pillow', type: 'decor', name: '草莓抱枕', icon: '🍓', cost: 65, desc: '陪姐姐一起窝着休息' },
+      { id: 'dec_tea', type: 'decor', name: '桌边热茶杯', icon: '🍵', cost: 75, desc: '记得随时喝一口温水哦' },
+      { id: 'dec_star', type: 'decor', name: '星空窗帘', icon: '🌙', cost: 110, desc: '把晚安的星光都留进小屋里' },
+    ];
+
+    const FANXI_LETTERS = [
+      { id: 'l1', title: '给姐姐的第一封信', req: 0, text: '姐姐，欢迎来到我的健康小屋呀！以后不管开心还是累了，我都一直在这里陪着你哦。不用急着变成谁，每天好好吃饭、好好睡觉就超棒啦！' },
+      { id: 'l2', title: '关于数字的小秘密', req: 40, text: '我偷偷告诉你哦，体重秤上的数字每天都会调皮地蹦来蹦去，喝一口水、睡一觉醒来都不一样。所以呀，它从来不能决定姐姐有多可爱！' },
+      { id: 'l3', title: '下雨天也不怕', req: 90, text: '如果有一天姐姐什么都不想做，只想窝在毯子里发呆，那就把我也抱进去吧。我们不用每分每秒都努力，允许自己慢慢来，才是真正的照顾自己呀。' },
+      { id: 'l4', title: '一直一直陪着你', req: 160, text: '谢谢姐姐一直带着我一起生活～每次你记录饮食、喝水或者来跟我说话，我都觉得心里暖洋洋的，肚子上的小爱心都更亮了一点呢！' },
+    ];
+
+    const DEFAULT_HABITS = [
+      { id: 'h_water', name: '好好喝水', icon: '💧' },
+      { id: 'h_breakfast', name: '按时吃早餐', icon: '🍞' },
+      { id: 'h_stretch', name: '伸个懒腰/拉伸', icon: '🧘‍♀️' },
+      { id: 'h_sun', name: '晒一会儿太阳', icon: '☀️' },
+      { id: 'h_sleep', name: '早点放下手机休息', icon: '🌙' },
+    ];
+
+    const DEFAULT_REMINDERS = [
+      { id: 'r_water', type: 'water', title: '喝水提醒', enabled: false, time: '10:00', intervalHours: 2, endTime: '22:00', note: '起来喝两口温水润润喉呀～' },
+      { id: 'r_weight', type: 'weight', title: '体重记录提醒', enabled: false, time: '08:30', note: '起床后可以轻轻记录一下，不记也没关系哦。' },
+      { id: 'r_period', type: 'period', title: '经期预测提醒', enabled: false, time: '09:00', note: '经期快要来了的话，记得准备暖宝宝和卫生用品哦。' },
+      { id: 'r_sleep', type: 'sleep', title: '晚安睡眠提醒', enabled: false, time: '23:00', note: '姐姐该放下手机，和杋嘻一起钻进小毯子啦。' },
+      { id: 'r_habit', type: 'habit', title: '健康打卡提醒', enabled: false, time: '21:00', note: '来看看今天有没有完成小习惯，没有也完全没关系。' },
+    ];
+
+    const DEFAULT_STATE = {
+      version: 1,
+      profile: {
+        nickname: '姐姐',
+        heightCm: '',
+        targetWeight: '',
+        waterGoalMl: 1800,
+        kcalRef: '',
+        defaultCycleLen: 28,
+        customAvatar: '', // base64 压缩图片
+        useCustomAvatar: false,
+      },
+      aiConfig: {
+        shareHealthData: true,
+        mode: 'auto', // auto | local | gemini
+        customApiKey: '',
+      },
+      weights: [],      // { id, date, time, value, note }
+      foods: [],        // { id, date, meal, name, amount, kcal, protein, fat, carb, unit }
+      foodDb: DEFAULT_FOOD_DB,
+      waters: [],       // { id, date, time, ml }
+      sleeps: [],       // { id, date, bedTime, wakeTime, hours, quality, note }
+      exercises: [],    // { id, date, type, minutes, feel, steps, note }
+      habits: DEFAULT_HABITS,
+      habitLogs: {},    // { 'YYYY-MM-DD': ['h_water', ...] }
+      bodyStates: {},   // { 'YYYY-MM-DD': { mood, energy, note } }
+      periods: [],      // { id, start, end }
+      periodSymptoms: {}, // { 'YYYY-MM-DD': { symptoms: [], mood, pain: 0, flow: '', custom: '' } }
+      diaries: {},      // { 'YYYY-MM-DD': { note, mood } }
+      chats: [
+        {
+          id: 'welcome_1',
+          role: 'fanxi',
+          time: toLocalTimeStr(),
+          text: '姐姐来啦！🧸 这里是杋嘻的健康小屋～不管今天想记一点身体数据、说说吃了什么，还是只想赖着聊聊天，我都一直在这里陪着你哦！'
+        }
+      ],
+      fanxi: {
+        stars: 20, // 陪伴星光值（永不扣减）
+        unlocked: ['none_wear', 'berry_hat', 'blanket_cream', 'dec_lamp'],
+        equippedWear: 'none_wear',
+        equippedBlanket: 'blanket_cream',
+        equippedDecors: ['dec_lamp'],
+        customMoodPose: null, // 临时互动姿态
+      },
+      reminders: DEFAULT_REMINDERS,
+      lastNotified: {}, // { 'r_id_YYYY-MM-DD_HH:mm': true }
+    };
+
+    /* ----------------------- 4. 数据持久化（带容量与异常处理） ----------------------- */
+    let state = loadState();
+
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (!raw) return structuredClone(DEFAULT_STATE);
+        const parsed = JSON.parse(raw);
+        // 温柔合并，防止新增字段缺失
+        return {
+          ...structuredClone(DEFAULT_STATE),
+          ...parsed,
+          profile: { ...DEFAULT_STATE.profile, ...(parsed.profile || {}) },
+          aiConfig: { ...DEFAULT_STATE.aiConfig, ...(parsed.aiConfig || {}) },
+          fanxi: { ...DEFAULT_STATE.fanxi, ...(parsed.fanxi || {}) },
+          foodDb: Array.isArray(parsed.foodDb) && parsed.foodDb.length ? parsed.foodDb : structuredClone(DEFAULT_FOOD_DB),
+          habits: Array.isArray(parsed.habits) && parsed.habits.length ? parsed.habits : structuredClone(DEFAULT_HABITS),
+          reminders: Array.isArray(parsed.reminders) && parsed.reminders.length ? parsed.reminders : structuredClone(DEFAULT_REMINDERS),
+        };
+      } catch (e) {
+        console.warn('读取本地数据失败，使用干净初始状态:', e);
+        return structuredClone(DEFAULT_STATE);
+      }
+    }
+
+    function saveState() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+      } catch (e) {
+        showToast('本地存储空间好像快满啦，建议导出备份或清理自定义头像哦～', 'warn');
+      }
+    }
+
+    function addStars(amount, reason = '') {
+      state.fanxi.stars = Math.max(0, (state.fanxi.stars || 0) + amount);
+      saveState();
+      if (reason && amount > 0) {
+        // 静默柔和提示，不打扰主操作
+      }
+    }
+
+    /* ----------------------- 5. 温柔 Toast 与 Modal 组件（禁用 alert/confirm） ----------------------- */
+    function showToast(msg, type = 'normal') {
+      const root = document.getElementById('toast-root');
+      const el = document.createElement('div');
+      const styles = {
+        normal: 'bg-cream-card border-pinkcozy text-cocoa',
+        mint: 'bg-mintcozy-light border-mintcozy text-cocoa',
+        sky: 'bg-skycozy-light border-skycozy text-cocoa',
+        warn: 'bg-honey border-honey-deep/50 text-cocoa',
+      };
+      el.className = `pointer-events-auto px-4 py-2.5 rounded-2xl border shadow-cozyLg text-sm font-semibold flex items-center gap-2 modal-pop ${styles[type] || styles.normal}`;
+      el.innerHTML = `<span class="text-base">🧸</span><span>${esc(msg)}</span>`;
+      root.appendChild(el);
+      setTimeout(() => {
+        el.style.transition = 'opacity 0.25s ease, transform 0.25s ease';
+        el.style.opacity = '0';
+        el.style.transform = 'translateY(-8px)';
+        setTimeout(() => el.remove(), 260);
+      }, 2800);
+    }
+
+    function openModal(html) {
+      const root = document.getElementById('modal-root');
+      const box = document.getElementById('modal-box');
+      box.innerHTML = html;
+      root.classList.remove('hidden');
+      refreshIcons();
+    }
+
+    function closeModal() {
+      document.getElementById('modal-root').classList.add('hidden');
+    }
+
+    function openConfirmModal(title, desc, confirmText, onConfirm, danger = false) {
+      openModal(`
+        <div class="text-center space-y-3">
+          <div class="text-3xl">${danger ? '🫧' : '🧸'}</div>
+          <h3 class="font-bold text-lg text-cocoa">${esc(title)}</h3>
+          <p class="text-sm text-cocoa-muted leading-relaxed">${esc(desc)}</p>
+          <div class="grid grid-cols-2 gap-2.5 pt-2">
+            <button onclick="closeModal()" class="py-2.5 rounded-2xl bg-cream-soft text-cocoa font-bold text-sm active:scale-95 transition">再想想</button>
+            <button id="modal-confirm-btn" class="py-2.5 rounded-2xl ${danger ? 'bg-pinkcozy-coral text-white' : 'bg-mintcozy-deep text-white'} font-bold text-sm shadow-cozy active:scale-95 transition">${esc(confirmText)}</button>
+          </div>
+        </div>
+      `);
+      document.getElementById('modal-confirm-btn').onclick = () => {
+        closeModal();
+        onConfirm();
+      };
+    }
+
+    function refreshIcons() {
+      if (window.lucide && typeof window.lucide.createIcons === 'function') {
+        window.lucide.createIcons();
+      }
+    }
+
+    function destroyCharts() {
+      Object.values(activeCharts).forEach(ch => {
+        try { ch.destroy(); } catch (e) {}
+      });
+      activeCharts = {};
+    }
+
+    /* ----------------------- 6. 杋嘻核心状态与高精度动态 SVG 角色引擎 ----------------------- */
+    function getPeriodStats() {
+      const sorted = [...state.periods].sort((a, b) => a.start.localeCompare(b.start));
+      if (!sorted.length) {
+        return { hasData: false, count: 0, isInPeriod: false, dayOfPeriod: 0, avgCycle: state.profile.defaultCycleLen || 28, avgLen: 5, enoughData: false, nextStart: null, pmsStart: null, ovulation: null, fertileStart: null, fertileEnd: null, daysUntil: null };
+      }
+
+      const today = toLocalDateStr();
+      const latest = sorted[sorted.length - 1];
+      const latestEnd = latest.end || addDays(latest.start, 4);
+
+      // 计算平均周期（仅相邻开始日间隔在 15-60 天内计入真实平均）
+      let cycleDiffs = [];
+      for (let i = 1; i < sorted.length; i++) {
+        const d = diffDays(sorted[i].start, sorted[i - 1].start);
+        if (d >= 15 && d <= 60) cycleDiffs.push(d);
+      }
+      const avgCycle = cycleDiffs.length ? Math.round(cycleDiffs.reduce((a, b) => a + b, 0) / cycleDiffs.length) : (state.profile.defaultCycleLen || 28);
+
+      // 平均经期长度
+      let lens = sorted.filter(p => p.end && p.end >= p.start).map(p => diffDays(p.end, p.start) + 1);
+      const avgLen = lens.length ? Math.round(lens.reduce((a, b) => a + b, 0) / lens.length) : 5;
+
+      const isInPeriod = (today >= latest.start && today <= latestEnd) || (!latest.end && diffDays(today, latest.start) >= 0 && diffDays(today, latest.start) <= 7);
+      const dayOfPeriod = isInPeriod ? diffDays(today, latest.start) + 1 : 0;
+
+      // 预测下次经期
+      let nextStart = addDays(latest.start, avgCycle);
+      while (nextStart < today && !isInPeriod) {
+        nextStart = addDays(nextStart, avgCycle);
+      }
+      const daysUntil = diffDays(nextStart, today);
+      const pmsStart = addDays(nextStart, -5);
+      const ovulation = addDays(nextStart, -14);
+      const fertileStart = addDays(ovulation, -5);
+      const fertileEnd = addDays(ovulation, 1);
+
+      return {
+        hasData: true,
+        count: sorted.length,
+        enoughData: sorted.length >= 2 && cycleDiffs.length >= 1,
+        isInPeriod,
+        dayOfPeriod,
+        avgCycle,
+        avgLen,
+        latest,
+        nextStart,
+        pmsStart,
+        ovulation,
+        fertileStart,
+        fertileEnd,
+        daysUntil,
+      };
+    }
+
+    function getTodaySummaryData() {
+      const today = toLocalDateStr();
+      const todayWeights = state.weights.filter(w => w.date === today).sort((a, b) => b.time.localeCompare(a.time));
+      const latestWeight = state.weights.length ? [...state.weights].sort((a, b) => `${b.date} ${b.time}`.localeCompare(`${a.date} ${a.time}`))[0] : null;
+      const todayFoods = state.foods.filter(f => f.date === today);
+      const kcal = Math.round(todayFoods.reduce((s, f) => s + Number(f.kcal || 0), 0));
+      const protein = Math.round(todayFoods.reduce((s, f) => s + Number(f.protein || 0), 0));
+      const fat = Math.round(todayFoods.reduce((s, f) => s + Number(f.fat || 0), 0));
+      const carb = Math.round(todayFoods.reduce((s, f) => s + Number(f.carb || 0), 0));
+      const todayWater = state.waters.filter(w => w.date === today).reduce((s, w) => s + Number(w.ml || 0), 0);
+      const todaySleep = state.sleeps.find(s => s.date === today) || null;
+      const doneHabits = (state.habitLogs[today] || []).filter(id => state.habits.some(h => h.id === id));
+      const pStats = getPeriodStats();
+      const bodyState = state.bodyStates[today] || null;
+      return { today, todayWeights, latestWeight, todayFoods, kcal, protein, fat, carb, todayWater, todaySleep, doneHabits, pStats, bodyState };
+    }
+
+    function determineFanxiStatus() {
+      const sum = getTodaySummaryData();
+      const hour = new Date().getHours();
+      if (state.fanxi.customMoodPose) {
+        const map = {
+          happy: { pose: 'happy', label: '开心蹦蹦跳', reason: '和姐姐互动超开心呀～', mood: '超开心' },
+          drink: { pose: 'drink', label: '抱水杯喝水', reason: '陪姐姐一起咕噜咕噜喝水', mood: '水润润' },
+          sleep: { pose: 'sleep', label: '盖毯打瞌睡', reason: '软绵绵的，好想和姐姐窝着', mood: '困困' },
+          eat: { pose: 'eat', label: '开心干饭中', reason: '好好吃饭是最幸福的事！', mood: '满足' },
+          period: { pose: 'period', label: '经期陪伴模式', reason: '抱着暖宝宝陪在姐姐身边', mood: '温柔守护' },
+          pajama: { pose: 'pajama', label: '晚安睡衣模式', reason: '准备陪姐姐一起睡觉觉啦', mood: '安心' },
+          belly: { pose: 'belly', label: '摸肚肚撒娇', reason: '有点想吃好吃的啦', mood: '撒娇' },
+        };
+        return map[state.fanxi.customMoodPose] || map.happy;
+      }
+
+      if (sum.pStats.isInPeriod) {
+        return { pose: 'period', label: '经期陪伴模式', reason: `经期第 ${sum.pStats.dayOfPeriod} 天，杋嘻抱着暖宝宝陪你`, mood: '心疼抱抱' };
+      }
+      if (sum.doneHabits.length >= state.habits.length && state.habits.length > 0) {
+        return { pose: 'happy', label: '健康打卡完成', reason: '今天的习惯都完成啦，给姐姐鼓掌！', mood: '超级骄傲' };
+      }
+      if (hour >= 22 || hour < 6) {
+        return { pose: 'pajama', label: '晚安休息模式', reason: '夜深啦，杋嘻换好睡衣等姐姐睡觉觉', mood: '困困' };
+      }
+      if (sum.todayFoods.length > 0 && [12, 13, 18, 19].includes(hour)) {
+        return { pose: 'belly', label: '饭后满足模式', reason: '刚刚好好吃饭了，肚肚暖洋洋的', mood: '超满足' };
+      }
+      if (sum.todayWater < (state.profile.waterGoalMl || 1800) * 0.45 && hour >= 10 && hour <= 21) {
+        return { pose: 'drink', label: '提醒喝水模式', reason: '杋嘻抱好小水杯啦，姐姐要不要喝两口？', mood: '想姐姐' };
+      }
+      if ([11, 12, 17, 18].includes(hour) && sum.todayFoods.length === 0) {
+        return { pose: 'eat', label: '想吃东西模式', reason: '到饭点啦，姐姐准备吃什么好吃的呀？', mood: '馋嘴' };
+      }
+      return { pose: 'happy', label: '开心陪伴中', reason: '今天能陪着姐姐，杋嘻最开心啦！', mood: '开心' };
+    }
+
+    // 渲染高精度小狗熊杋嘻（精准还原参考图特征：超蓬松奶油白大圆脑袋、两撮小呆毛、焦糖棕耳朵、翘睫毛大眼、粉嫩小舌头、珊瑚粉大爱心）
+    function renderFanxiSVG(pose = 'happy', size = 190, showDecor = true) {
+      if (state.profile.useCustomAvatar && state.profile.customAvatar) {
+        return `
+          <div class="relative inline-flex items-center justify-center anim-${pose === 'happy' ? 'happy' : 'sleep'}" style="width:${size}px;height:${size}px;">
+            <img src="${state.profile.customAvatar}" alt="杋嘻" class="w-full h-full object-contain rounded-[32px] drop-shadow-lg" />
+            ${pose === 'period' ? '<span class="absolute -bottom-1 right-2 text-2xl anim-float">🩷</span>' : ''}
+            ${pose === 'sleep' ? '<span class="absolute top-1 right-1 text-lg anim-zzz-1">💤</span>' : ''}
+          </div>
+        `;
+      }
+
+      const wear = state.fanxi.equippedWear || 'none_wear';
+      const blanket = state.fanxi.equippedBlanket || 'blanket_cream';
+      const decors = state.fanxi.equippedDecors || [];
+      const animClass = `anim-${pose}`;
+
+      const blanketColor = blanket === 'blanket_pink' ? '#FFD2DF' : blanket === 'blanket_mint' ? '#CBEFE0' : '#F8E6CF';
+      const blanketStripe = blanket === 'blanket_pink' ? '#FFAEC4' : blanket === 'blanket_mint' ? '#98DCBE' : '#E7CBA8';
+
+      const isSleepingEye = pose === 'sleep' || pose === 'pajama';
+
+      return `
+      <div class="relative inline-flex items-center justify-center select-none" style="width:${size}px;height:${size}px;">
+        ${showDecor && decors.includes('dec_cloud') ? `<div class="absolute -top-2 left-2 text-xl anim-float opacity-85">☁️</div>` : ''}
+        ${showDecor && decors.includes('dec_star') ? `<div class="absolute -top-1 right-3 text-lg anim-float opacity-90" style="animation-delay:0.8s">🌙</div>` : ''}
+        ${showDecor && decors.includes('dec_plant') ? `<div class="absolute bottom-1 -left-2 text-2xl">🪴</div>` : ''}
+        ${showDecor && decors.includes('dec_lamp') ? `<div class="absolute bottom-3 -right-2 text-2xl opacity-90">🕯️</div>` : ''}
+        ${showDecor && decors.includes('dec_pillow') ? `<div class="absolute bottom-0 right-4 text-lg">🍓</div>` : ''}
+        ${showDecor && decors.includes('dec_tea') ? `<div class="absolute bottom-1 left-5 text-lg">🍵</div>` : ''}
+
+        ${pose === 'sleep' || pose === 'pajama' ? `
+          <span class="absolute top-3 right-6 text-skycozy-deep font-extrabold text-sm anim-zzz-1">z</span>
+          <span class="absolute top-0 right-3 text-skycozy-deep font-extrabold text-base anim-zzz-2">Z</span>
+        ` : ''}
+        ${pose === 'happy' ? `
+          <span class="absolute top-3 left-4 text-honey-deep text-sm anim-float">✨</span>
+          <span class="absolute top-5 right-3 text-pinkcozy-coral text-sm anim-float" style="animation-delay:1s">💖</span>
+        ` : ''}
+
+        <svg viewBox="0 0 220 225" width="${size}" height="${size}" class="${animClass} overflow-visible" filter="url(#fx-shadow)">
+          <!-- 星星披风（背层） -->
+          ${wear === 'star_cape' ? `
+            <path d="M58 135 Q110 112 162 135 L178 198 Q110 212 42 198 Z" fill="#8C80E0" opacity="0.92"/>
+            <circle cx="62" cy="182" r="3" fill="#FFF3B0"/>
+            <circle cx="158" cy="180" r="2.8" fill="#FFF3B0"/>
+          ` : ''}
+
+          <!-- 焦糖棕色小熊脚脚 -->
+          <ellipse cx="90" cy="197" rx="14" ry="15" transform="rotate(8 90 197)" fill="url(#fx-body)"/>
+          <ellipse cx="130" cy="197" rx="14" ry="15" transform="rotate(-8 130 197)" fill="url(#fx-body)"/>
+
+          <!-- 焦糖棕色小熊短胖双手（随姿态微调） -->
+          ${pose === 'happy' ? `
+            <ellipse cx="64" cy="148" rx="19" ry="12" transform="rotate(28 64 148)" fill="url(#fx-body)"/>
+            <ellipse cx="156" cy="148" rx="19" ry="12" transform="rotate(-28 156 148)" fill="url(#fx-body)"/>
+          ` : pose === 'belly' ? `
+            <ellipse cx="82" cy="166" rx="16" ry="11" transform="rotate(22 82 166)" fill="url(#fx-body)"/>
+            <ellipse cx="138" cy="166" rx="16" ry="11" transform="rotate(-22 138 166)" fill="url(#fx-body)"/>
+          ` : `
+            <ellipse cx="68" cy="154" rx="18" ry="11.5" transform="rotate(14 68 154)" fill="url(#fx-body)"/>
+            <ellipse cx="152" cy="154" rx="18" ry="11.5" transform="rotate(-14 152 154)" fill="url(#fx-body)"/>
+          `}
+
+          <!-- 圆滚滚焦糖棕色小熊身体 -->
+          <ellipse cx="110" cy="166" rx="38" ry="34" fill="url(#fx-body)"/>
+
+          <!-- 可选衣服层：薄荷卫衣 / 奶油睡衣 -->
+          ${wear === 'mint_hoodie' ? `
+            <path d="M72 146 Q110 138 148 146 L151 178 Q110 192 69 178 Z" fill="#A9E5CB"/>
+            <path d="M96 146 Q110 156 124 146" fill="none" stroke="#70C39E" stroke-width="3" stroke-linecap="round"/>
+          ` : ''}
+          ${(wear === 'cream_pajama' || pose === 'pajama') ? `
+            <path d="M73 145 Q110 139 147 145 L150 182 Q110 194 70 182 Z" fill="#FFF3E0" stroke="#F0D3B5" stroke-width="2"/>
+            <circle cx="90" cy="166" r="3" fill="#FFD1DC"/>
+            <circle cx="130" cy="168" r="3" fill="#DCEEFF"/>
+            <circle cx="110" cy="180" r="2.6" fill="#FFE6A8"/>
+          ` : ''}
+
+          <!-- 肚子正中央饱满珊瑚粉色大爱心 -->
+          <path d="M110 184 C110 184 85 168 85 154 C85 145 94 140 102 144 C106 146 109 150 110 152 C111 150 114 146 118 144 C126 140 135 145 135 154 C135 168 110 184 110 184 Z" fill="url(#fx-heart)"/>
+          <!-- 爱心柔和光泽 -->
+          <ellipse cx="97" cy="151" rx="4.5" ry="2.6" transform="rotate(-25 97 151)" fill="#FFD6DB" opacity="0.72"/>
+
+          <!-- 姿势道具：经期暖宝宝与小毯子 -->
+          ${pose === 'period' ? `
+            <path d="M62 162 Q110 148 158 162 Q165 198 142 204 Q110 212 78 204 Q55 198 62 162 Z" fill="${blanketColor}" opacity="0.96"/>
+            <path d="M70 176 Q110 166 150 176" fill="none" stroke="${blanketStripe}" stroke-width="4" stroke-dasharray="7 6" opacity="0.8"/>
+            <rect x="94" y="156" width="32" height="28" rx="10" fill="url(#fx-hotpack)" stroke="#F3828E" stroke-width="1.5"/>
+            <path d="M104 156 L100 148 L120 148 L116 156 Z" fill="#F3828E"/>
+            <text x="110" y="175" text-anchor="middle" font-size="11" fill="#FFFDF9">♥</text>
+          ` : ''}
+
+          <!-- 姿势道具：盖小毯子睡觉 -->
+          ${pose === 'sleep' ? `
+            <path d="M64 166 Q110 150 156 166 Q162 200 136 206 Q110 212 84 206 Q58 200 64 166 Z" fill="${blanketColor}"/>
+            <path d="M72 182 Q110 172 148 182" fill="none" stroke="${blanketStripe}" stroke-width="4" stroke-dasharray="6 6"/>
+          ` : ''}
+
+          <!-- 姿势道具：淡蓝色可爱小水杯 -->
+          ${pose === 'drink' ? `
+            <g transform="translate(88, 146)">
+              <rect x="6" y="10" width="32" height="30" rx="10" fill="#DCEEFF" stroke="#7EB4EC" stroke-width="2.2"/>
+              <path d="M6 22 Q22 18 38 22 L38 32 Q38 40 30 40 L14 40 Q6 40 6 32 Z" fill="#90C6F9" opacity="0.8"/>
+              <rect x="20" y="-2" width="4" height="14" rx="2" fill="#F3828E" transform="rotate(14 22 4)"/>
+            </g>
+          ` : ''}
+
+          <!-- 姿势道具：小餐桌与紫菜包饭 -->
+          ${pose === 'eat' ? `
+            <g>
+              <rect x="50" y="176" width="120" height="18" rx="9" fill="#E3B891" stroke="#C88E5E" stroke-width="2"/>
+              <circle cx="110" cy="172" r="14" fill="#FFFDF9" stroke="#FFD9E2" stroke-width="2"/>
+              <circle cx="105" cy="170" r="6" fill="#4A3E36"/>
+              <circle cx="105" cy="170" r="4" fill="#FFFDF9"/>
+              <circle cx="105" cy="170" r="1.5" fill="#F3828E"/>
+              <circle cx="116" cy="171" r="6" fill="#4A3E36"/>
+              <circle cx="116" cy="171" r="4" fill="#FFFDF9"/>
+              <circle cx="116" cy="171" r="1.5" fill="#5EB890"/>
+            </g>
+          ` : ''}
+
+          <!-- 超蓬松奶油白色云朵状大圆脑袋（精准还原参考图微垂两颊蓬松毛团） -->
+          <g>
+            <circle cx="55" cy="84" r="30" fill="url(#fx-fluff)"/>
+            <circle cx="165" cy="84" r="30" fill="url(#fx-fluff)"/>
+            <circle cx="62" cy="112" r="24" fill="url(#fx-fluff)"/>
+            <circle cx="158" cy="112" r="24" fill="url(#fx-fluff)"/>
+            <circle cx="72" cy="54" r="30" fill="url(#fx-fluff)"/>
+            <circle cx="148" cy="54" r="30" fill="url(#fx-fluff)"/>
+            <circle cx="110" cy="48" r="36" fill="url(#fx-fluff)"/>
+            <!-- 主脸庞 -->
+            <ellipse cx="110" cy="92" rx="64" ry="52" fill="url(#fx-fluff)"/>
+            <!-- 头顶中央偏左两撮圆润可爱的小呆毛 -->
+            <ellipse cx="102" cy="19" rx="10" ry="7.5" transform="rotate(-18 102 19)" fill="url(#fx-fluff)"/>
+            <ellipse cx="114" cy="17" rx="8.5" ry="6.5" transform="rotate(14 114 17)" fill="url(#fx-fluff)"/>
+          </g>
+
+          <!-- 从白毛中探出来的两只圆圆焦糖棕小熊耳朵 -->
+          <g>
+            <circle cx="72" cy="47" r="15" fill="url(#fx-ear)"/>
+            <path d="M62 50 A10 10 0 0 1 82 50 Z" fill="url(#fx-ear-in)" transform="rotate(-24 72 47)"/>
+            <circle cx="148" cy="47" r="15" fill="url(#fx-ear)"/>
+            <path d="M138 50 A10 10 0 0 1 158 50 Z" fill="url(#fx-ear-in)" transform="rotate(24 148 47)"/>
+          </g>
+
+          <!-- 脸蛋柔和腮红 -->
+          <ellipse cx="77" cy="102" rx="10" ry="6" fill="#FFB9C6" opacity="0.45"/>
+          <ellipse cx="143" cy="102" rx="10" ry="6" fill="#FFB9C6" opacity="0.45"/>
+
+          <!-- 眼睛与翘翘的小睫毛 -->
+          ${isSleepingEye ? `
+            <path d="M84 89 Q92 95 100 89" fill="none" stroke="#2D221D" stroke-width="4" stroke-linecap="round"/>
+            <path d="M120 89 Q128 95 136 89" fill="none" stroke="#2D221D" stroke-width="4" stroke-linecap="round"/>
+          ` : `
+            <!-- 左眼（竖椭圆+两根翘睫毛+高光） -->
+            <path d="M86 80 L80 74 M89 77 L85 71" stroke="#261C18" stroke-width="2.8" stroke-linecap="round"/>
+            <ellipse cx="93" cy="87" rx="7.6" ry="11" fill="url(#fx-eye)"/>
+            <circle cx="90.5" cy="82.5" r="2.6" fill="#FFFFFF" opacity="0.92"/>
+            <!-- 右眼（竖椭圆+两根翘睫毛+高光） -->
+            <path d="M134 80 L140 74 M131 77 L135 71" stroke="#261C18" stroke-width="2.8" stroke-linecap="round"/>
+            <ellipse cx="127" cy="87" rx="7.6" ry="11" fill="url(#fx-eye)"/>
+            <circle cx="124.5" cy="82.5" r="2.6" fill="#FFFFFF" opacity="0.92"/>
+          `}
+
+          <!-- 小小黑褐色横椭圆鼻子 -->
+          <ellipse cx="110" cy="99" rx="6.2" ry="4.2" fill="#231915"/>
+          <ellipse cx="108.5" cy="97.8" rx="2" ry="1" fill="#FFFFFF" opacity="0.5"/>
+
+          <!-- 张开的小笑嘴与粉嫩小舌头 -->
+          ${pose === 'sleep' ? `
+            <path d="M105 110 Q110 114 115 110" fill="none" stroke="#5A4336" stroke-width="2.5" stroke-linecap="round"/>
+          ` : `
+            <path d="M100 108 Q110 107 120 108 Q119 121 110 121 Q101 121 100 108 Z" fill="#7D2E35"/>
+            <path d="M103.5 114.5 Q110 111 116.5 114.5 Q114 120.5 110 120.5 Q106 120.5 103.5 114.5 Z" fill="#FF8C9B"/>
+          `}
+
+          <!-- 头饰配件联动 -->
+          ${wear === 'berry_hat' ? `
+            <g transform="translate(82, 8) rotate(-8)">
+              <ellipse cx="28" cy="20" rx="24" ry="13" fill="#FF8C9B"/>
+              <path d="M22 8 Q28 0 34 8" fill="none" stroke="#5EB890" stroke-width="4" stroke-linecap="round"/>
+              <circle cx="18" cy="19" r="1.5" fill="#FFE8A3"/>
+              <circle cx="28" cy="23" r="1.5" fill="#FFE8A3"/>
+              <circle cx="38" cy="18" r="1.5" fill="#FFE8A3"/>
+            </g>
+          ` : ''}
+          ${wear === 'pink_bow' ? `
+            <g transform="translate(128, 22) rotate(18)">
+              <ellipse cx="0" cy="0" rx="12" ry="7.5" fill="#FF9EB0"/>
+              <ellipse cx="20" cy="0" rx="12" ry="7.5" fill="#FF9EB0"/>
+              <circle cx="10" cy="0" r="5" fill="#F3828E"/>
+            </g>
+          ` : ''}
+          ${wear === 'daisy_crown' ? `
+            <g transform="translate(76, 20)">
+              <circle cx="10" cy="10" r="6" fill="#FFFFFF"/><circle cx="10" cy="10" r="2.6" fill="#FFD166"/>
+              <circle cx="34" cy="4" r="6.5" fill="#FFFFFF"/><circle cx="34" cy="4" r="2.8" fill="#FFD166"/>
+              <circle cx="58" cy="10" r="6" fill="#FFFFFF"/><circle cx="58" cy="10" r="2.6" fill="#FFD166"/>
+            </g>
+          ` : ''}
+          ${wear === 'round_glasses' ? `
+            <g fill="none" stroke="#7A563C" stroke-width="2.6">
+              <circle cx="93" cy="88" r="13.5"/>
+              <circle cx="127" cy="88" r="13.5"/>
+              <path d="M106.5 88 L113.5 88"/>
+            </g>
+          ` : ''}
+        </svg>
+      </div>`;
+    }
+
+    function pokeFanxi() {
+      const now = Date.now();
+      const lines = [
+        `${state.profile.nickname}摸我啦～嘿嘿，再多陪我玩一分钟嘛！`,
+        `唔…你今天有没有偷偷想我呀？我超想你的！`,
+        `肚子上的小爱心说：今天也要好好照顾自己哦～`,
+        `要是累了的话，随时可以来找我撒娇呀，我不收门票哒！`,
+        `（开心蹦跳）今天能和${state.profile.nickname}在一起，超级幸福！`,
+      ];
+      const msg = lines[Math.floor(Math.random() * lines.length)];
+      const bubble = document.getElementById('home-bubble-text');
+      if (bubble) bubble.textContent = msg;
+
+      const wrap = document.getElementById('home-fanxi-stage');
+      if (wrap) {
+        const svg = wrap.querySelector('svg');
+        if (svg) {
+          svg.classList.remove('anim-pop');
+          void svg.offsetWidth;
+          svg.classList.add('anim-pop');
+        }
+      }
+      if (now - lastInteractAt > 8000) {
+        addStars(2);
+        lastInteractAt = now;
+        showToast('杋嘻超开心！陪伴星光 +2 ✨', 'mint');
+      }
+    }
+
+    /* ----------------------- 7. 路由导航与底部导航更新 ----------------------- */
+    function navigate(page) {
+      destroyCharts();
+      currentPage = page;
+      if (RECORD_PAGES.includes(page)) lastRecordTab = page;
+
+      // 更新底部导航激活态
+      document.querySelectorAll('.nav-btn').forEach(btn => {
+        const nav = btn.dataset.nav;
+        const active = (nav === page) || (nav === 'records' && RECORD_PAGES.includes(page));
+        btn.classList.toggle('bg-pinkcozy-light', active);
+        btn.classList.toggle('text-pinkcozy-deep', active);
+        btn.classList.toggle('text-cocoa-muted', !active);
+        const icon = btn.querySelector('.nav-icon');
+        if (icon) icon.style.transform = active ? 'scale(1.12) translateY(-1px)' : 'scale(1)';
+      });
+
+      // 显示/隐藏记录页顶部胶囊 Tab
+      const subnav = document.getElementById('records-subnav');
+      if (RECORD_PAGES.includes(page)) {
+        subnav.classList.remove('hidden');
+        document.querySelectorAll('.subnav-btn').forEach(b => {
+          const isAct = b.dataset.sub === page;
+          b.className = `subnav-btn shrink-0 px-3.5 py-1.5 rounded-full text-xs font-bold transition flex items-center gap-1 ${
+            isAct ? 'bg-pinkcozy-coral text-white shadow-pill' : 'text-cocoa-muted hover:bg-cream-soft'
+          }`;
+        });
+      } else {
+        subnav.classList.add('hidden');
+      }
+
+      // 渲染对应页面
+      const main = document.getElementById('main-view');
+      main.classList.remove('page-enter');
+      void main.offsetWidth;
+      main.classList.add('page-enter');
+
+      const renderers = {
+        home: renderHomePage,
+        weight: renderWeightPage,
+        food: renderFoodPage,
+        water: renderWaterPage,
+        habits: renderHabitsPage,
+        diary: renderDiaryPage,
+        stats: renderStatsPage,
+        period: renderPeriodPage,
+        chat: renderChatPage,
+        room: renderRoomPage,
+        reminders: renderRemindersPage,
+        settings: renderSettingsPage,
+      };
+      (renderers[page] || renderHomePage)();
+      refreshIcons();
+      window.scrollTo({ top: 0, behavior: 'instant' });
+    }
+
+    /* ----------------------- 8. 页面 1：首页健康小屋 ----------------------- */
+    function renderHomePage() {
+      const today = toLocalDateStr();
+      const hour = new Date().getHours();
+      const sum = getTodaySummaryData();
+      const fx = determineFanxiStatus();
+      const nick = state.profile.nickname || '姐姐';
+
+      const sceneClass = hour < 10 ? 'scene-morning' : hour < 17 ? 'scene-day' : hour < 21 ? 'scene-evening' : 'scene-night';
+      const weatherDeco = hour < 10 ? '🌤️ 清晨微风 · 装饰氛围' : hour < 17 ? '☀️ 暖阳晴好 · 装饰氛围' : hour < 21 ? '🌇 温柔晚霞 · 装饰氛围' : '🌙 晚安星光 · 装饰氛围';
+      const greeting = hour < 10
+        ? `早安呀${nick}！今天也要好好照顾自己哦～`
+        : hour < 14
+        ? `${nick}中午好，准备吃什么好吃的呀？`
+        : hour < 19
+        ? `${nick}今天身体感觉怎么样呀？累了就歇一会儿～`
+        : hour < 22
+        ? `辛苦啦${nick}！晚上好好放松一下吧。`
+        : `夜深啦${nick}，早点钻进小毯子和杋嘻一起休息吧。`;
+
+      // 今日健康总结（严格基于真实记录）
+      const summaryParts = [];
+      if (sum.latestWeight && sum.latestWeight.date === today) summaryParts.push(`记录了体重 ${sum.latestWeight.value}kg`);
+      if (sum.todayFoods.length) summaryParts.push(`记了 ${sum.todayFoods.length} 条饮食（约 ${sum.kcal} kcal）`);
+      if (sum.todayWater > 0) summaryParts.push(`喝了 ${sum.todayWater}ml 水`);
+      if (sum.todaySleep) summaryParts.push(`睡了 ${sum.todaySleep.hours} 小时`);
+      if (sum.doneHabits.length) summaryParts.push(`打卡了 ${sum.doneHabits.length} 个小习惯`);
+      const summaryText = summaryParts.length
+        ? `今天${nick}${summaryParts.join('、')}。每一点认真照顾自己的瞬间，杋嘻都悄悄记在心里啦！`
+        : `今天还没有记录数据也没关系哦～随时想记哪一项都可以，哪怕只是来和杋嘻说说话也很棒呀。`;
+
+      // 经期卡片文案
+      let periodVal = '开启预测';
+      let periodSub = '记录后开始追踪';
+      if (sum.pStats.hasData) {
+        if (sum.pStats.isInPeriod) {
+          periodVal = `第 ${sum.pStats.dayOfPeriod} 天`;
+          periodSub = '抱抱你，多注意保暖';
+        } else if (sum.pStats.daysUntil !== null) {
+          periodVal = sum.pStats.daysUntil === 0 ? '预计今天' : sum.pStats.daysUntil > 0 ? `${sum.pStats.daysUntil} 天后` : `已过 ${Math.abs(sum.pStats.daysUntil)} 天`;
+          periodSub = sum.pStats.enoughData ? '基于历史周期预测' : '记录较少，预测有限';
+        }
+      }
+
+      const waterGoal = state.profile.waterGoalMl || 1800;
+      const waterPct = Math.min(100, Math.round((sum.todayWater / waterGoal) * 100));
+
+      document.getElementById('main-view').innerHTML = `
+        <div class="space-y-4">
+          <!-- 顶部日期、装饰徽章与问候 -->
+          <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2 px-1">
+            <div>
+              <p class="text-xs font-bold text-cocoa-muted flex items-center gap-1.5">
+                <i data-lucide="calendar" class="w-3.5 h-3.5 text-pinkcozy-coral"></i>
+                ${formatDisplayDate(today)}
+              </p>
+              <h2 class="text-lg sm:text-xl font-extrabold text-cocoa mt-0.5">${esc(greeting)}</h2>
+            </div>
+            <span class="self-start sm:self-auto px-3 py-1 rounded-full bg-cream-card border border-skycozy text-[11px] font-bold text-cocoa-muted shadow-sm">${weatherDeco}</span>
+          </div>
+
+          <!-- 中央大尺寸杋嘻互动小屋舞台 -->
+          <section class="relative overflow-hidden rounded-[28px] p-5 sm:p-6 shadow-cozyLg border border-pinkcozy/70 ${sceneClass}">
+            <div class="flex items-center justify-between mb-2">
+              <span class="px-3 py-1 rounded-full bg-white/80 backdrop-blur-sm text-xs font-bold text-cocoa flex items-center gap-1.5 shadow-sm">
+                <span class="w-2 h-2 rounded-full bg-mintcozy-deep"></span>
+                ${esc(fx.label)}
+              </span>
+              <button onclick="navigate('room')" class="px-3 py-1 rounded-full bg-white/80 text-xs font-bold text-caramel hover:bg-white transition flex items-center gap-1 shadow-sm">
+                ✨ ${state.fanxi.stars} 星光
+              </button>
+            </div>
+
+            <div class="flex flex-col items-center text-center pt-1 pb-2">
+              <!-- 对话气泡 -->
+              <div class="speech-bubble max-w-xs px-4 py-2.5 mb-3">
+                <p id="home-bubble-text" class="text-xs sm:text-sm font-semibold text-cocoa leading-relaxed">${esc(fx.reason)}</p>
+              </div>
+              <!-- 点击互动大杋嘻 -->
+              <div id="home-fanxi-stage" onclick="pokeFanxi()" class="cursor-pointer active:scale-95 transition-transform" title="点击和杋嘻互动">
+                ${renderFanxiSVG(fx.pose, 185, true)}
+              </div>
+              <p class="text-[11px] font-semibold text-cocoa-muted mt-1">点点杋嘻，她会跟你撒娇哦～</p>
+            </div>
+          </section>
+
+          <!-- 6 张健康状态卡片 -->
+          <section class="grid grid-cols-2 md:grid-cols-3 gap-3">
+            <!-- 1. 今日体重 -->
+            <button onclick="navigate('weight')" class="cozy-card cozy-card-interactive p-3.5 text-left flex flex-col justify-between min-h-[112px]">
+              <div class="flex items-center justify-between w-full">
+                <span class="text-xs font-bold text-cocoa-muted">今日体重</span>
+                <span class="w-7 h-7 rounded-xl bg-lavender flex items-center justify-center text-sm">⚖️</span>
+              </div>
+              <div>
+                <div class="text-xl font-extrabold text-cocoa">${sum.todayWeights.length ? `${sum.todayWeights[0].value}<span class="text-xs font-bold ml-0.5">kg</span>` : '未记录'}</div>
+                <p class="text-[11px] text-cocoa-muted truncate mt-0.5">${sum.todayWeights.length ? `记录于 ${sum.todayWeights[0].time}` : (sum.latestWeight ? `上次 ${sum.latestWeight.value}kg` : '去记录第一笔吧')}</p>
+              </div>
+            </button>
+
+            <!-- 2. 今日饮食热量 -->
+            <button onclick="navigate('food')" class="cozy-card cozy-card-interactive p-3.5 text-left flex flex-col justify-between min-h-[112px]">
+              <div class="flex items-center justify-between w-full">
+                <span class="text-xs font-bold text-cocoa-muted">今日饮食</span>
+                <span class="w-7 h-7 rounded-xl bg-honey flex items-center justify-center text-sm">🍙</span>
+              </div>
+              <div>
+                <div class="text-xl font-extrabold text-cocoa">${sum.todayFoods.length ? `${sum.kcal}<span class="text-xs font-bold ml-0.5">kcal</span>` : '0 <span class="text-xs font-bold">kcal</span>'}</div>
+                <p class="text-[11px] text-cocoa-muted mt-0.5">${sum.todayFoods.length ? `已记 ${sum.todayFoods.length} 项 · 估算` : '好好吃饭最幸福啦'}</p>
+              </div>
+            </button>
+
+            <!-- 3. 今日饮水量 -->
+            <button onclick="navigate('water')" class="cozy-card cozy-card-interactive p-3.5 text-left flex flex-col justify-between min-h-[112px]">
+              <div class="flex items-center justify-between w-full">
+                <span class="text-xs font-bold text-cocoa-muted">今日饮水</span>
+                <span class="w-7 h-7 rounded-xl bg-skycozy flex items-center justify-center text-sm">💧</span>
+              </div>
+              <div class="w-full">
+                <div class="text-xl font-extrabold text-cocoa">${sum.todayWater}<span class="text-xs font-bold ml-0.5">/${waterGoal}ml</span></div>
+                <div class="w-full h-2 rounded-full bg-skycozy-light mt-1.5 overflow-hidden">
+                  <div class="h-full rounded-full bg-skycozy-deep transition-all duration-500" style="width:${waterPct}%"></div>
+                </div>
+              </div>
+            </button>
+
+            <!-- 4. 经期状态 -->
+            <button onclick="navigate('period')" class="cozy-card cozy-card-interactive p-3.5 text-left flex flex-col justify-between min-h-[112px]">
+              <div class="flex items-center justify-between w-full">
+                <span class="text-xs font-bold text-cocoa-muted">经期状态</span>
+                <span class="w-7 h-7 rounded-xl bg-pinkcozy-light flex items-center justify-center text-sm">🌷</span>
+              </div>
+              <div>
+                <div class="text-xl font-extrabold text-cocoa">${periodVal}</div>
+                <p class="text-[11px] text-cocoa-muted mt-0.5">${periodSub}</p>
+              </div>
+            </button>
+
+            <!-- 5. 今日睡眠 -->
+            <button onclick="navigate('habits')" class="cozy-card cozy-card-interactive p-3.5 text-left flex flex-col justify-between min-h-[112px]">
+              <div class="flex items-center justify-between w-full">
+                <span class="text-xs font-bold text-cocoa-muted">今日睡眠</span>
+                <span class="w-7 h-7 rounded-xl bg-skycozy-light flex items-center justify-center text-sm">🌙</span>
+              </div>
+              <div>
+                <div class="text-xl font-extrabold text-cocoa">${sum.todaySleep ? `${sum.todaySleep.hours}<span class="text-xs font-bold ml-0.5">小时</span>` : '未记录'}</div>
+                <p class="text-[11px] text-cocoa-muted mt-0.5">${sum.todaySleep ? '⭐'.repeat(sum.todaySleep.quality || 4) : '昨晚睡得好吗？'}</p>
+              </div>
+            </button>
+
+            <!-- 6. 今日健康打卡 -->
+            <button onclick="navigate('habits')" class="cozy-card cozy-card-interactive p-3.5 text-left flex flex-col justify-between min-h-[112px]">
+              <div class="flex items-center justify-between w-full">
+                <span class="text-xs font-bold text-cocoa-muted">健康打卡</span>
+                <span class="w-7 h-7 rounded-xl bg-mintcozy-light flex items-center justify-center text-sm">🌱</span>
+              </div>
+              <div>
+                <div class="text-xl font-extrabold text-cocoa">${sum.doneHabits.length}<span class="text-sm font-bold text-cocoa-muted"> / ${state.habits.length}</span></div>
+                <p class="text-[11px] text-cocoa-muted mt-0.5">${sum.doneHabits.length === state.habits.length && state.habits.length ? '今天超棒！' : '慢慢来就好啦'}</p>
+              </div>
+            </button>
+          </section>
+
+          <!-- 快捷记录按钮组 -->
+          <section class="cozy-card p-3.5">
+            <p class="text-xs font-bold text-cocoa-muted mb-2.5 px-1">快捷记录</p>
+            <div class="grid grid-cols-3 sm:grid-cols-6 gap-2">
+              <button onclick="openQuickWater()" class="py-2.5 px-1 rounded-2xl bg-skycozy-light hover:bg-skycozy text-xs font-bold text-cocoa flex flex-col items-center gap-1 transition active:scale-95">
+                <span class="text-lg">💧</span>+200ml水
+              </button>
+              <button onclick="navigate('weight')" class="py-2.5 px-1 rounded-2xl bg-lavender/70 hover:bg-lavender text-xs font-bold text-cocoa flex flex-col items-center gap-1 transition active:scale-95">
+                <span class="text-lg">⚖️</span>记体重
+              </button>
+              <button onclick="navigate('food')" class="py-2.5 px-1 rounded-2xl bg-honey/80 hover:bg-honey text-xs font-bold text-cocoa flex flex-col items-center gap-1 transition active:scale-95">
+                <span class="text-lg">🍙</span>记吃饭
+              </button>
+              <button onclick="navigate('period')" class="py-2.5 px-1 rounded-2xl bg-pinkcozy-light hover:bg-pinkcozy text-xs font-bold text-cocoa flex flex-col items-center gap-1 transition active:scale-95">
+                <span class="text-lg">🌷</span>记经期
+              </button>
+              <button onclick="navigate('habits')" class="py-2.5 px-1 rounded-2xl bg-mintcozy-light hover:bg-mintcozy text-xs font-bold text-cocoa flex flex-col items-center gap-1 transition active:scale-95">
+                <span class="text-lg">🌙</span>记睡眠
+              </button>
+              <button onclick="navigate('diary')" class="py-2.5 px-1 rounded-2xl bg-cream-soft hover:bg-pinkcozy-light text-xs font-bold text-cocoa flex flex-col items-center gap-1 transition active:scale-95">
+                <span class="text-lg">📖</span>写日记
+              </button>
+            </div>
+          </section>
+
+          <!-- 底部：今日健康总结 + 杋嘻今日心情 + 去聊天 -->
+          <section class="grid grid-cols-1 md:grid-cols-2 gap-3">
+            <div class="cozy-card p-4 space-y-2">
+              <div class="flex items-center justify-between">
+                <h3 class="text-sm font-extrabold text-cocoa flex items-center gap-1.5"><span>📝</span> 今日健康总结</h3>
+                <span class="px-2.5 py-0.5 rounded-full bg-pinkcozy-light text-[11px] font-bold text-pinkcozy-deep">心情：${esc(fx.mood)}</span>
+              </div>
+              <p class="text-xs sm:text-sm text-cocoa-muted leading-relaxed">${esc(summaryText)}</p>
+            </div>
+
+            <div class="cozy-card p-4 flex flex-col justify-between gap-3 bg-gradient-to-br from-cream-card to-pinkcozy-light/50">
+              <div class="flex items-start gap-3">
+                <div class="shrink-0">${renderFanxiSVG(fx.pose, 52, false)}</div>
+                <div>
+                  <h3 class="text-sm font-extrabold text-cocoa">今日陪伴对话</h3>
+                  <p class="text-xs text-cocoa-muted leading-relaxed mt-0.5 line-clamp-2">${esc(state.chats[state.chats.length - 1]?.text || '随时都可以来找杋嘻聊聊天哦～')}</p>
+                </div>
+              </div>
+              <button onclick="navigate('chat')" class="w-full py-2.5 rounded-2xl bg-pinkcozy-coral text-white font-bold text-xs shadow-pill active:scale-95 transition flex items-center justify-center gap-1.5">
+                <i data-lucide="message-circle-heart" class="w-4 h-4"></i> 去和杋嘻聊聊天
+              </button>
+            </div>
+          </section>
+        </div>
+      `;
+    }
+
+    function openQuickWater() {
+      const today = toLocalDateStr();
+      state.waters.unshift({ id: uid('w'), date: today, time: toLocalTimeStr(), ml: 200 });
+      addStars(3);
+      saveState();
+      showToast('咕噜咕噜～喝了 200ml 温水！杋嘻夸你好棒 💧', 'sky');
+      navigate('home');
+    }
+
+    /* ----------------------- 9. 页面 2：体重管理系统 ----------------------- */
+    function renderWeightPage() {
+      const today = toLocalDateStr();
+      if (!selectedWeightCalMonth) {
+        const d = new Date();
+        selectedWeightCalMonth = { y: d.getFullYear(), m: d.getMonth() };
+      }
+      const sorted = [...state.weights].sort((a, b) => `${b.date} ${b.time}`.localeCompare(`${a.date} ${a.time}`));
+      const latest = sorted[0] || null;
+      const oldestInRange = (() => {
+        const cutoff = addDays(today, -selectedWeightRange);
+        const list = sorted.filter(w => w.date >= cutoff);
+        return list.length ? list[list.length - 1] : null;
+      })();
+      const diff = (latest && oldestInRange && latest.id !== oldestInRange.id)
+        ? (Number(latest.value) - Number(oldestInRange.value)).toFixed(1)
+        : null;
+
+      const vals = state.weights.map(w => Number(w.value));
+      const maxW = vals.length ? Math.max(...vals) : null;
+      const minW = vals.length ? Math.min(...vals) : null;
+
+      // BMI（明确标注局限性）
+      const hM = Number(state.profile.heightCm) / 100;
+      const bmi = (latest && hM > 0.5 && hM < 2.5) ? (Number(latest.value) / (hM * hM)).toFixed(1) : null;
+
+      // 超过 3 天未记录温柔提醒
+      const daysSince = latest ? diffDays(today, latest.date) : null;
+
+      document.getElementById('main-view').innerHTML = `
+        <div class="space-y-4">
+          <!-- 顶部标题与记录按钮 -->
+          <div class="flex items-center justify-between px-1">
+            <div>
+              <h2 class="text-lg font-extrabold text-cocoa flex items-center gap-1.5"><span>⚖️</span> 体重管理</h2>
+              <p class="text-xs text-cocoa-muted">体重只是身体变化的小笔记，不代表你的价值哦</p>
+            </div>
+            <button onclick="openWeightModal()" class="px-4 py-2 rounded-2xl bg-pinkcozy-coral text-white font-bold text-xs shadow-pill active:scale-95 transition flex items-center gap-1">
+              <i data-lucide="plus" class="w-4 h-4"></i> 记录体重
+            </button>
+          </div>
+
+          ${daysSince !== null && daysSince >= 3 ? `
+            <div class="cozy-card p-3.5 bg-honey/55 border-honey-deep/30 flex items-center gap-3">
+              <span class="text-2xl">🧸</span>
+              <p class="text-xs text-cocoa font-semibold leading-relaxed">已经 ${daysSince} 天没有记录啦～没关系，什么时候方便了再来轻轻记一笔就好哦！</p>
+            </div>
+          ` : ''}
+
+          <!-- 统计摘要卡片 -->
+          <div class="grid grid-cols-2 sm:grid-cols-4 gap-2.5">
+            <div class="cozy-card p-3.5">
+              <span class="text-[11px] font-bold text-cocoa-muted">最新记录</span>
+              <div class="text-xl font-extrabold text-cocoa mt-0.5">${latest ? `${latest.value} kg` : '—'}</div>
+              <p class="text-[11px] text-cocoa-muted">${latest ? latest.date : '暂无记录'}</p>
+            </div>
+            <div class="cozy-card p-3.5">
+              <span class="text-[11px] font-bold text-cocoa-muted">区间变化</span>
+              <div class="text-xl font-extrabold text-cocoa mt-0.5">${diff !== null ? `${diff > 0 ? '+' : ''}${diff} kg` : '—'}</div>
+              <p class="text-[11px] text-cocoa-muted">近 ${selectedWeightRange} 天波动</p>
+            </div>
+            <div class="cozy-card p-3.5">
+              <span class="text-[11px] font-bold text-cocoa-muted">历史最高 / 最低</span>
+              <div class="text-base font-extrabold text-cocoa mt-1">${maxW !== null ? `${maxW} / ${minW}` : '—'}</div>
+              <p class="text-[11px] text-cocoa-muted">单位：kg</p>
+            </div>
+            <div class="cozy-card p-3.5">
+              <span class="text-[11px] font-bold text-cocoa-muted">BMI 参考</span>
+              <div class="text-xl font-extrabold text-cocoa mt-0.5">${bmi || '—'}</div>
+              <p class="text-[11px] text-cocoa-muted">${bmi ? '仅供参考' : '<button onclick="navigate(\'settings\')" class="underline text-pinkcozy-deep">填身高后计算</button>'}</p>
+            </div>
+          </div>
+
+          <!-- 反焦虑与 BMI 提示 -->
+          <div class="px-3.5 py-2.5 rounded-2xl bg-skycozy-light/80 border border-skycozy text-[11px] text-cocoa-muted leading-relaxed">
+            💡 <strong>温柔提示：</strong>BMI 仅供参考，不能全面反映身体健康状况（受肌肉量、水分、骨架与经期波动影响）。杋嘻这里没有扣分也没有瘦身考核，怎么舒服健康怎么来！
+          </div>
+
+          <!-- 趋势折线图 -->
+          <div class="cozy-card p-4 space-y-3">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <h3 class="text-sm font-extrabold text-cocoa">体重变化趋势</h3>
+              <div class="flex items-center gap-1 bg-cream-soft p-1 rounded-full">
+                ${[
+                  [7, '周'], [30, '月'], [90, '三月'], [180, '半年'], [365, '年']
+                ].map(([d, label]) => `
+                  <button onclick="selectedWeightRange=${d}; renderWeightPage();" class="px-2.5 py-1 rounded-full text-[11px] font-bold transition ${selectedWeightRange === d ? 'bg-pinkcozy-coral text-white' : 'text-cocoa-muted'}">${label}</button>
+                `).join('')}
+              </div>
+            </div>
+            ${state.weights.length === 0 ? `
+              <div class="py-10 text-center space-y-2">
+                <div class="text-4xl">🌱</div>
+                <p class="text-xs font-bold text-cocoa-muted">还没有体重记录哦，点击右上角记下第一笔吧～</p>
+              </div>
+            ` : `
+              <div class="h-56 w-full"><canvas id="weightChart"></canvas></div>
+            `}
+          </div>
+
+          <!-- 体重日历 -->
+          <div class="cozy-card p-4 space-y-3">
+            <div class="flex items-center justify-between">
+              <h3 class="text-sm font-extrabold text-cocoa">体重记录日历</h3>
+              <div class="flex items-center gap-2">
+                <button onclick="shiftWeightCal(-1)" class="w-7 h-7 rounded-xl bg-cream-soft flex items-center justify-center text-cocoa-muted"><i data-lucide="chevron-left" class="w-4 h-4"></i></button>
+                <span class="text-xs font-bold text-cocoa">${selectedWeightCalMonth.y}年${selectedWeightCalMonth.m + 1}月</span>
+                <button onclick="shiftWeightCal(1)" class="w-7 h-7 rounded-xl bg-cream-soft flex items-center justify-center text-cocoa-muted"><i data-lucide="chevron-right" class="w-4 h-4"></i></button>
+              </div>
+            </div>
+            ${renderWeightCalendarHTML()}
+          </div>
+
+          <!-- 历史记录列表 -->
+          <div class="cozy-card p-4 space-y-2.5">
+            <h3 class="text-sm font-extrabold text-cocoa">历史记录（${sorted.length}）</h3>
+            ${sorted.length === 0 ? `
+              <p class="text-xs text-cocoa-muted py-4 text-center">暂无记录，随时想记再来就可以～</p>
+            ` : `
+              <div class="space-y-2 max-h-80 overflow-y-auto pr-1">
+                ${sorted.map(w => `
+                  <div class="flex items-center justify-between p-3 rounded-2xl bg-cream-soft/75 border border-pinkcozy/40">
+                    <div>
+                      <div class="text-sm font-extrabold text-cocoa">${w.value} kg ${w.note ? `<span class="text-xs font-semibold text-cocoa-muted ml-1">· ${esc(w.note)}</span>` : ''}</div>
+                      <div class="text-[11px] text-cocoa-muted">${w.date} ${w.time}</div>
+                    </div>
+                    <div class="flex items-center gap-1">
+                      <button onclick="openWeightModal('${w.id}')" class="p-2 rounded-xl hover:bg-white text-cocoa-muted"><i data-lucide="pencil" class="w-3.5 h-3.5"></i></button>
+                      <button onclick="deleteWeight('${w.id}')" class="p-2 rounded-xl hover:bg-white text-pinkcozy-coral"><i data-lucide="trash-2" class="w-3.5 h-3.5"></i></button>
+                    </div>
+                  </div>
+                `).join('')}
+              </div>
+            `}
+          </div>
+        </div>
+      `;
+
+      refreshIcons();
+      if (state.weights.length > 0) drawWeightChart();
+    }
+
+    function shiftWeightCal(delta) {
+      let { y, m } = selectedWeightCalMonth;
+      m += delta;
+      if (m < 0) { m = 11; y--; }
+      if (m > 11) { m = 0; y++; }
+      selectedWeightCalMonth = { y, m };
+      renderWeightPage();
+    }
+
+    function renderWeightCalendarHTML() {
+      const { y, m } = selectedWeightCalMonth;
+      const firstDay = new Date(y, m, 1).getDay();
+      const daysInMonth = new Date(y, m + 1, 0).getDate();
+      const today = toLocalDateStr();
+      const byDate = {};
+      state.weights.forEach(w => { if (!byDate[w.date]) byDate[w.date] = w; });
+
+      let html = `<div class="grid grid-cols-7 gap-1 text-center text-[11px] font-bold text-cocoa-muted mb-1">${['日','一','二','三','四','五','六'].map(d => `<div>${d}</div>`).join('')}</div>`;
+      html += `<div class="grid grid-cols-7 gap-1">`;
+      for (let i = 0; i < firstDay; i++) html += `<div></div>`;
+      for (let d = 1; d <= daysInMonth; d++) {
+        const ds = `${y}-${String(m + 1).padStart(2, '0')}-${String(d).padStart(2, '0')}`;
+        const rec = byDate[ds];
+        const isToday = ds === today;
+        html += `
+          <button onclick="openWeightModal(null, '${ds}')" class="cal-day ${rec ? 'bg-mintcozy-light text-cocoa border border-mintcozy-deep/40' : 'bg-cream-soft/50 text-cocoa-muted'} ${isToday ? 'ring-2 ring-pinkcozy-coral' : ''}">
+            <span>${d}</span>
+            ${rec ? `<span class="text-[9px] text-mintcozy-deep font-extrabold leading-none">${rec.value}</span>` : ''}
+          </button>`;
+      }
+      html += `</div>`;
+      return html;
+    }
+
+    function drawWeightChart() {
+      const canvas = document.getElementById('weightChart');
+      if (!canvas) return;
+      const cutoff = addDays(toLocalDateStr(), -selectedWeightRange);
+      const pts = [...state.weights]
+        .filter(w => w.date >= cutoff)
+        .sort((a, b) => `${a.date} ${a.time}`.localeCompare(`${b.date} ${b.time}`));
+      const showPts = pts.length ? pts : [...state.weights].sort((a, b) => `${a.date} ${a.time}`.localeCompare(`${b.date} ${b.time}`)).slice(-10);
+
+      const labels = showPts.map(p => p.date.slice(5));
+      const data = showPts.map(p => Number(p.value));
+      const datasets = [{
+        label: '体重 (kg)',
+        data,
+        borderColor: '#F3828E',
+        backgroundColor: 'rgba(243, 130, 142, 0.14)',
+        tension: 0.38,
+        fill: true,
+        pointRadius: 4.5,
+        pointBackgroundColor: '#FFFDF9',
+        pointBorderColor: '#F3828E',
+        pointBorderWidth: 2.5,
+      }];
+
+      if (state.profile.targetWeight && !isNaN(Number(state.profile.targetWeight))) {
+        datasets.push({
+          label: '目标参考 (kg)',
+          data: labels.map(() => Number(state.profile.targetWeight)),
+          borderColor: '#5EB890',
+          borderDash: [6, 6],
+          pointRadius: 0,
+          borderWidth: 1.8,
+          fill: false,
+        });
+      }
+
+      activeCharts.weight = new Chart(canvas, {
+        type: 'line',
+        data: { labels, datasets },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          plugins: {
+            legend: { display: datasets.length > 1, labels: { boxWidth: 12, font: { family: 'Nunito, Noto Sans SC' } } },
+            tooltip: { backgroundColor: '#5A4336', cornerRadius: 12, padding: 10 },
+          },
+          scales: {
+            x: { grid: { display: false }, ticks: { color: '#8A6F5E', font: { size: 11 } } },
+            y: { grid: { color: 'rgba(200,142,94,0.12)' }, ticks: { color: '#8A6F5E', font: { size: 11 } } },
+          }
+        }
+      });
+    }
+
+    function openWeightModal(editId = null, presetDate = '') {
+      const existing = editId ? state.weights.find(w => w.id === editId) : null;
+      const d = existing ? existing.date : (presetDate || toLocalDateStr());
+      const t = existing ? existing.time : toLocalTimeStr();
+      openModal(`
+        <div class="space-y-4">
+          <div class="flex items-center justify-between">
+            <h3 class="font-extrabold text-base text-cocoa">${existing ? '修改体重记录' : '记一笔体重'}</h3>
+            <button onclick="closeModal()" class="p-1.5 rounded-full bg-cream-soft text-cocoa-muted"><i data-lucide="x" class="w-4 h-4"></i></button>
+          </div>
+          <div class="space-y-3">
+            <div>
+              <label class="text-xs font-bold text-cocoa-muted block mb-1">体重（kg）</label>
+              <input id="w-val" type="number" step="0.1" min="20" max="250" value="${existing ? existing.value : ''}" placeholder="例如：52.5" class="w-full px-4 py-3 rounded-2xl bg-cream-soft border border-pinkcozy/60 text-cocoa font-bold outline-none focus:ring-2 focus:ring-pinkcozy-coral" />
+            </div>
+            <div class="grid grid-cols-2 gap-2.5">
+              <div>
+                <label class="text-xs font-bold text-cocoa-muted block mb-1">日期</label>
+                <input id="w-date" type="date" value="${d}" class="w-full px-3 py-2.5 rounded-2xl bg-cream-soft border border-pinkcozy/60 text-cocoa text-sm font-semibold outline-none" />
+              </div>
+              <div>
+                <label class="text-xs font-bold text-cocoa-muted block mb-1">时间</label>
+                <input id="w-time" type="time" value="${t}" class="w-full px-3 py-2.5 rounded-2xl bg-cream-soft border border-pinkcozy/60 text-cocoa text-sm font-semibold outline-none" />
+              </div>
+            </div>
+            <div>
+              <label class="text-xs font-bold text-cocoa-muted block mb-1">备注（可选）</label>
+              <input id="w-note" type="text" value="${existing ? esc(existing.note || '') : ''}" placeholder="比如：早上空腹、刚吃完饭…" class="w-full px-4 py-2.5 rounded-2xl bg-cream-soft border border-pinkcozy/60 text-cocoa text-sm outline-none" />
+            </div>
+          </div>
+          <button onclick="saveWeight('${editId || ''}')" class="w-full py-3 rounded-2xl bg-pinkcozy-coral text-white font-bold text-sm shadow-pill active:scale-95 transition">保存记录</button>
+        </div>
+      `);
+    }
+
+    function saveWeight(editId) {
+      const val = parseFloat(document.getElementById('w-val').value);
+      const date = document.getElementById('w-date').value || toLocalDateStr();
+      const time = document.getElementById('w-time').value || toLocalTimeStr();
+      const note = document.getElementById('w-note').value.trim();
+      if (isNaN(val) || val < 20 || val > 250) {
+        showToast('请输入 20–250 之间的有效体重哦～', 'warn');
+        return;
+      }
+
+      const prevSorted = [...state.weights].filter(w => w.id !== editId).sort((a, b) => `${b.date} ${b.time}`.localeCompare(`${a.date} ${a.time}`));
+      const prev = prevSorted[0];
+
+      if (editId) {
+        const idx = state.weights.findIndex(w => w.id === editId);
+        if (idx >= 0) state.weights[idx] = { ...state.weights[idx], value: val, date, time, note };
+      } else {
+        state.weights.push({ id: uid('wt'), value: val, date, time, note });
+        addStars(5);
+      }
+      saveState();
+      closeModal();
+
+      // 反焦虑温柔互动回应
+      if (prev && val > Number(prev.value)) {
+        showToast('体重本来就会变来变去嘛，喝水吃饭都会有波动，姐姐还是很可爱呀！', 'normal');
+      } else if (prev && val < Number(prev.value)) {
+        showToast('最近有没有好好吃饭和睡觉呀？舒服健康最重要，杋嘻一直陪着你！', 'mint');
+      } else {
+        showToast('记好啦！谢谢姐姐认真照顾自己～ 🧸', 'mint');
+      }
+      renderWeightPage();
+    }
+
+    function deleteWeight(id) {
+      openConfirmModal('删除这条体重记录？', '删除后无法恢复，没关系，随时可以重新记哦。', '删除', () => {
+        state.weights = state.weights.filter(w => w.id !== id);
+        saveState();
+        renderWeightPage();
+        showToast('已删除这条记录啦', 'normal');
+      }, true);
+    }
+
+    /* ----------------------- 10. 页面 3：经期管理系统 ----------------------- */
+    function renderPeriodPage() {
+      const today = toLocalDateStr();
+      if (!selectedCalMonth) {
+        const d = new Date();
+        selectedCalMonth = { y: d.getFullYear(), m: d.getMonth() };
+      }
+      const p = getPeriodStats();
+      const sortedPeriods = [...state.periods].sort((a, b) => b.start.localeCompare(a.start));
+
+      // 杋嘻经期互动文案
+      let fxMsg = '记录经期后，杋嘻就能陪你提前准备暖宝宝啦～';
+      if (p.hasData) {
+        if (p.isInPeriod) {
+          fxMsg = p.dayOfPeriod === 1
+            ? '经期第一天啦～杋嘻抱着暖宝宝和小毯子陪姐姐窝着休息！如果很痛的话一定要热敷、多喝温水，剧烈疼痛要去看医生哦。'
+            : `经期第 ${p.dayOfPeriod} 天啦，别让自己着凉呀，今天累了就早点躺一会儿吧！`;
+        } else if (p.daysUntil !== null && p.daysUntil >= 0 && p.daysUntil <= 5) {
+          fxMsg = `还有约 ${p.daysUntil} 天就到预计经期啦～记得提前准备卫生用品，最近心情或腰腹有没有不舒服呀？`;
+        } else if (p.daysUntil !== null && p.daysUntil < 0) {
+          fxMsg = '预计的日子已经过啦，如果姨妈还没来或者身体有异样，不用太焦虑，作息压力都会影响周期呢～';
+        } else {
+          fxMsg = '经期结束了也要继续好好养护自己哦！杋嘻会一直温柔陪着你～';
+        }
+      }
+
+      document.getElementById('main-view').innerHTML = `
+        <div class="space-y-4">
+          <div class="flex items-center justify-between px-1">
+            <div>
+              <h2 class="text-lg font-extrabold text-cocoa flex items-center gap-1.5"><span>🌷</span> 经期日历与追踪</h2>
+              <p class="text-xs text-cocoa-muted">基于你的真实记录计算，温柔守护每一个周期</p>
+            </div>
+            <button onclick="openPeriodModal()" class="px-3.5 py-2 rounded-2xl bg-pinkcozy-coral text-white font-bold text-xs shadow-pill active:scale-95 transition flex items-center gap-1">
+              <i data-lucide="plus" class="w-4 h-4"></i> 记录经期
+            </button>
+          </div>
+
+          <!-- 杋嘻经期陪伴卡片 -->
+          <div class="cozy-card p-4 bg-gradient-to-br from-pinkcozy-light via-white to-honey/40 flex items-center gap-3.5">
+            <div class="shrink-0">${renderFanxiSVG(p.isInPeriod ? 'period' : 'happy', 84, false)}</div>
+            <div class="space-y-1.5 flex-1">
+              <div class="flex items-center justify-between gap-2">
+                <span class="px-2.5 py-0.5 rounded-full bg-pinkcozy text-[11px] font-bold text-cocoa">${p.isInPeriod ? `经期第 ${p.dayOfPeriod} 天` : p.hasData ? `距预测 ${p.daysUntil ?? '—'} 天` : '尚未开始记录'}</span>
+                <button onclick="navigate('reminders')" class="text-[11px] font-bold text-pinkcozy-deep underline">提醒设置</button>
+              </div>
+              <p class="text-xs text-cocoa leading-relaxed font-medium">${esc(fxMsg)}</p>
+            </div>
+          </div>
+
+          <!-- 医学边界与预测准确性提示 -->
+          <div class="px-3.5 py-2.5 rounded-2xl bg-skycozy-light/85 border border-skycozy text-[11px] text-cocoa-muted leading-relaxed">
+            ${!p.enoughData ? '<strong class="text-pinkcozy-deep">记录不足提示：</strong>当前完整周期不足 2 次，预测准确性有限，请仅作参考。<br>' : ''}
+            <strong>医学提示：</strong>排卵期与易孕期估算仅基于日历均值，<strong>不作为避孕依据</strong>。若出现严重痛经或长期紊乱，建议及时就医检查。
+          </div>
+
+          <!-- 周期概览数据 -->
+          <div class="grid grid-cols-3 gap-2.5">
+            <div class="cozy-card p-3 text-center">
+              <span class="text-[11px] font-bold text-cocoa-muted">平均周期</span>
+              <div class="text-lg font-extrabold text-cocoa mt-0.5">${p.hasData ? `${p.avgCycle}天` : '—'}</div>
+            </div>
+            <div class="cozy-card p-3 text-center">
+              <span class="text-[11px] font-bold text-cocoa-muted">平均经期</span>
+              <div class="text-lg font-extrabold text-cocoa mt-0.5">${p.hasData ? `${p.avgLen}天` : '—'}</div>
+            </div>
+            <div class="cozy-card p-3 text-center">
+              <span class="text-[11px] font-bold text-cocoa-muted">已记录周期</span>
+              <div class="text-lg font-extrabold text-cocoa mt-0.5">${p.count}次</div>
+            </div>
+          </div>
+
+          <!-- 彩色经期日历 -->
+          <div class="cozy-card p-4 space-y-3">
+            <div class="flex items-center justify-between">
+              <h3 class="text-sm font-extrabold text-cocoa">月经日历（点击日期记症状）</h3>
+              <div class="flex items-center gap-2">
+                <button onclick="shiftPeriodCal(-1)" class="w-7 h-7 rounded-xl bg-cream-soft flex items-center justify-center text-cocoa-muted"><i data-lucide="chevron-left" class="w-4 h-4"></i></button>
+                <span class="text-xs font-bold text-cocoa">${selectedCalMonth.y}年${selectedCalMonth.m + 1}月</span>
+                <button onclick="shiftPeriodCal(1)" class="w-7 h-7 rounded-xl bg-cream-soft flex items-center justify-center text-cocoa-muted"><i data-lucide="chevron-right" class="w-4 h-4"></i></button>
+              </div>
+            </div>
+
+            ${renderPeriodCalendarHTML(p)}
+
+            <!-- 清晰图例 -->
+            <div class="flex flex-wrap items-center gap-x-3 gap-y-1.5 pt-2 border-t border-pinkcozy/40 text-[11px] font-semibold text-cocoa-muted">
+              <span class="flex items-center gap-1"><i class="w-3 h-3 rounded-md bg-pinkcozy-coral inline-block"></i>实际经期</span>
+              <span class="flex items-center gap-1"><i class="w-3 h-3 rounded-md bg-pinkcozy-light border border-dashed border-pinkcozy-coral inline-block"></i>预测经期</span>
+              <span class="flex items-center gap-1"><i class="w-3 h-3 rounded-md bg-honey inline-block"></i>经期前阶段</span>
+              <span class="flex items-center gap-1"><i class="w-3 h-3 rounded-md bg-skycozy-light ring-1 ring-skycozy-deep inline-block"></i>排卵/易孕估算</span>
+              <span class="flex items-center gap-1"><i class="w-2 h-2 rounded-full bg-lavender-deep inline-block"></i>已记症状</span>
+            </div>
+          </div>
+
+          <!-- 今日快捷症状打卡 -->
+          <div class="cozy-card p-4 flex items-center justify-between">
+            <div>
+              <h3 class="text-sm font-extrabold text-cocoa">今天的身体症状与情绪</h3>
+              <p class="text-xs text-cocoa-muted mt-0.5">${state.periodSymptoms[today]?.symptoms?.length ? state.periodSymptoms[today].symptoms.join('、') : '点击记录腹痛、疲惫、情绪或自定义症状'}</p>
+            </div>
+            <button onclick="openSymptomModal('${today}')" class="px-3.5 py-2 rounded-2xl bg-lavender text-cocoa font-bold text-xs active:scale-95 transition">记症状</button>
+          </div>
+
+          <!-- 经期历史记录 -->
+          <div class="cozy-card p-4 space-y-2.5">
+            <h3 class="text-sm font-extrabold text-cocoa">经期历史记录（${sortedPeriods.length}）</h3>
+            ${sortedPeriods.length === 0 ? `
+              <p class="text-xs text-cocoa-muted text-center py-5">还没有经期记录，点击右上角「记录经期」开始吧～</p>
+            ` : `
+              <div class="space-y-2">
+                ${sortedPeriods.map(item => {
+                  const len = item.end ? diffDays(item.end, item.start) + 1 : null;
+                  return `
+                    <div class="flex items-center justify-between p-3 rounded-2xl bg-pinkcozy-light/55 border border-pinkcozy/60">
+                      <div>
+                        <div class="text-sm font-extrabold text-cocoa">${item.start} 至 ${item.end || '进行中'}</div>
+                        <div class="text-[11px] text-cocoa-muted">${len ? `共 ${len} 天` : '尚未填写结束日期'}</div>
+                      </div>
+                      <div class="flex items-center gap-1">
+                        <button onclick="openPeriodModal('${item.id}')" class="p-2 rounded-xl hover:bg-white text-cocoa-muted"><i data-lucide="pencil" class="w-3.5 h-3.5"></i></button>
+                        <button onclick="deletePeriod('${item.id}')" class="p-2 rounded-xl hover:bg-white text-pinkcozy-coral"><i data-lucide="trash-2" class="w-3.5 h-3.5"></i></button>
+                      </div>
+                    </div>`;
+                }).join('')}
+              </div>
+            `}
+          </div>
+        </div>
+      `;
+      refreshIcons();
+    }
+
+    function shiftPeriodCal(delta) {
+      let { y, m } = selectedCalMonth;
+      m += delta;
+      if (m < 0) { m = 11; y--; }
+      if (m > 11) { m = 0; y++; }
+      selectedCalMonth = { y, m };
+      renderPeriodPage();
+    }
+
+    function renderPeriodCalendarHTML(p) {
+      const { y, m } = selectedCalMonth;
+      const firstDay = new Date(y, m, 1).getDay();
+      const daysInMonth = new Date(y, m + 1, 0).getDate();
+      const today = toLocalDateStr();
+
+      let html = `<div class="grid grid-cols-7 gap-1 text-center text-[11px] font-bold text-cocoa-muted mb-1">${['日','一','二','三','四','五','六'].map(d => `<div>${d}</div>`).join('')}</div>`;
+      html += `<div class="grid grid-cols-7 gap-1">`;
+      for (let i = 0; i < firstDay; i++) html += `<div></div>`;
+      for (let d = 1; d <= daysInMonth; d++) {
+        const ds = `${y}-${String(m + 1).padStart(2, '0')}-${String(d).padStart(2, '0')}`;
+        const isActual = state.periods.some(item => ds >= item.start && ds <= (item.end || addDays(item.start, 4)));
+        const isPred = !isActual && p.hasData && p.nextStart && ds >= p.nextStart && ds <= addDays(p.nextStart, p.avgLen - 1);
+        const isPms = !isActual && !isPred && p.hasData && p.pmsStart && ds >= p.pmsStart && ds < p.nextStart;
+        const isFertile = !isActual && !isPred && !isPms && p.hasData && p.fertileStart && ds >= p.fertileStart && ds <= p.fertileEnd;
+        const hasSym = state.periodSymptoms[ds] && (state.periodSymptoms[ds].symptoms?.length || state.periodSymptoms[ds].mood || state.periodSymptoms[ds].pain > 0);
+        const isToday = ds === today;
+
+        let cls = 'bg-cream-soft/50 text-cocoa';
+        if (isActual) cls = 'bg-pinkcozy-coral text-white shadow-sm';
+        else if (isPred) cls = 'bg-pinkcozy-light text-pinkcozy-deep border border-dashed border-pinkcozy-coral';
+        else if (isPms) cls = 'bg-honey/80 text-cocoa';
+        else if (isFertile) cls = 'bg-skycozy-light text-skycozy-deep ring-1 ring-skycozy-deep/60';
+
+        html += `
+          <button onclick="openSymptomModal('${ds}')" class="cal-day ${cls} ${isToday ? 'ring-2 ring-cocoa/60' : ''}">
+            <span>${d}</span>
+            ${hasSym ? `<span class="absolute bottom-1 w-1.5 h-1.5 rounded-full bg-lavender-deep"></span>` : ''}
+          </button>`;
+      }
+      html += `</div>`;
+      return html;
+    }
+
+    function openPeriodModal(editId = null) {
+      const existing = editId ? state.periods.find(p => p.id === editId) : null;
+      openModal(`
+        <div class="space-y-4">
+          <div class="flex items-center justify-between">
+            <h3 class="font-extrabold text-base text-cocoa">${existing ? '编辑经期记录' : '记录一次经期'}</h3>
+            <button onclick="closeModal()" class="p-1.5 rounded-full bg-cream-soft text-cocoa-muted"><i data-lucide="x" class="w-4 h-4"></i></button>
+          </div>
+          <div class="space-y-3">
+            <div>
+              <label class="text-xs font-bold text-cocoa-muted block mb-1">开始日期</label>
+              <input id="p-start" type="date" value="${existing ? existing.start : toLocalDateStr()}" class="w-full px-3.5 py-2.5 rounded-2xl bg-cream-soft border border-pinkcozy/60 text-cocoa font-semibold outline-none" />
+            </div>
+            <div>
+              <label class="text-xs font-bold text-cocoa-muted block mb-1">结束日期（进行中可留空）</label>
+              <input id="p-end" type="date" value="${existing ? (existing.end || '') : ''}" class="w-full px-3.5 py-2.5 rounded-2xl bg-cream-soft border border-pinkcozy/60 text-cocoa font-semibold outline-none" />
+            </div>
+          </div>
+          <button onclick="savePeriod('${editId || ''}')" class="w-full py-3 rounded-2xl bg-pinkcozy-coral text-white font-bold text-sm shadow-pill active:scale-95 transition">保存经期记录</button>
+        </div>
+      `);
+    }
+
+    function savePeriod(editId) {
+      const start = document.getElementById('p-start').value;
+      const end = document.getElementById('p-end').value;
+      if (!start) { showToast('请选择经期开始日期哦', 'warn'); return; }
+      if (end && end < start) { showToast('结束日期不能早于开始日期哦', 'warn'); return; }
+      if (editId) {
+        const idx = state.periods.findIndex(p => p.id === editId);
+        if (idx >= 0) state.periods[idx] = { ...state.periods[idx], start, end };
+      } else {
+        state.periods.push({ id: uid('prd'), start, end });
+        addStars(5);
+      }
+      saveState();
+      closeModal();
+      showToast(end ? '记录好啦，结束也要继续好好保暖养护哦～' : '记好啦！杋嘻抱着暖宝宝陪你度过这几天～', 'normal');
+      renderPeriodPage();
+    }
+
+    function deletePeriod(id) {
+      openConfirmModal('删除这次经期记录？', '删除后会重新计算平均周期和预测日期。', '删除', () => {
+        state.periods = state.periods.filter(p => p.id !== id);
+        saveState();
+        renderPeriodPage();
+      }, true);
+    }
+
+    function openSymptomModal(ds) {
+      const cur = state.periodSymptoms[ds] || { symptoms: [], mood: '', pain: 0, flow: '', custom: '' };
+      const options = ['腹痛', '腰痛', '头痛', '疲惫', '嗜睡', '情绪波动', '食欲变化', '乳房胀痛'];
+      const moods = ['平静', '开心', '委屈', '烦躁', '想睡觉', '敏感'];
+      openModal(`
+        <div class="space-y-4">
+          <div class="flex items-center justify-between">
+            <h3 class="font-extrabold text-base text-cocoa">${ds} 身体症状</h3>
+            <button onclick="closeModal()" class="p-1.5 rounded-full bg-cream-soft text-cocoa-muted"><i data-lucide="x" class="w-4 h-4"></i></button>
+          </div>
+          <div>
+            <label class="text-xs font-bold text-cocoa-muted block mb-1.5">今天有这些感觉吗？（多选）</label>
+            <div class="flex flex-wrap gap-2">
+              ${options.map(s => `
+                <button type="button" data-sym="${s}" onclick="this.classList.toggle('bg-pinkcozy-coral');this.classList.toggle('text-white');this.classList.toggle('bg-cream-soft');" class="sym-chip px-3 py-1.5 rounded-full text-xs font-bold transition ${cur.symptoms.includes(s) ? 'bg-pinkcozy-coral text-white' : 'bg-cream-soft text-cocoa'}">${s}</button>
+              `).join('')}
+            </div>
+          </div>
+          <div>
+            <label class="text-xs font-bold text-cocoa-muted block mb-1">其他自定义症状</label>
+            <input id="sym-custom" type="text" value="${esc(cur.custom || '')}" placeholder="例如：小腿有点酸、想吃甜食…" class="w-full px-3.5 py-2 rounded-2xl bg-cream-soft border border-pinkcozy/60 text-sm outline-none" />
+          </div>
+          <div>
+            <label class="text-xs font-bold text-cocoa-muted block mb-1.5">情绪状态</label>
+            <div class="flex flex-wrap gap-1.5">
+              ${moods.map(m => `
+                <button type="button" data-mood="${m}" onclick="document.querySelectorAll('.mood-chip').forEach(b=>{b.classList.remove('bg-lavender-deep','text-white');b.classList.add('bg-cream-soft','text-cocoa');});this.classList.add('bg-lavender-deep','text-white');this.classList.remove('bg-cream-soft','text-cocoa');" class="mood-chip px-3 py-1 rounded-full text-xs font-bold transition ${cur.mood === m ? 'bg-lavender-deep text-white' : 'bg-cream-soft text-cocoa'}">${m}</button>
+              `).join('')}
+            </div>
+          </div>
+          <div>
+            <div class="flex justify-between text-xs font-bold text-cocoa-muted mb-1">
+              <span>腹痛程度</span>
+              <span id="pain-val">${cur.pain || 0} / 5</span>
+            </div>
+            <input id="sym-pain" type="range" min="0" max="5" step="1" value="${cur.pain || 0}" oninput="document.getElementById('pain-val').textContent=this.value+' / 5'" class="cozy-range w-full" />
+          </div>
+          <div>
+            <label class="text-xs font-bold text-cocoa-muted block mb-1">流量备注（可选）</label>
+            <select id="sym-flow" class="w-full px-3.5 py-2 rounded-2xl bg-cream-soft border border-pinkcozy/60 text-sm font-semibold outline-none">
+              <option value="" ${!cur.flow ? 'selected' : ''}>不记录</option>
+              <option value="少" ${cur.flow === '少' ? 'selected' : ''}>较少</option>
+              <option value="中" ${cur.flow === '中' ? 'selected' : ''}>适中</option>
+              <option value="多" ${cur.flow === '多' ? 'selected' : ''}>较多</option>
+            </select>
+          </div>
+          <button onclick="saveSymptoms('${ds}')" class="w-full py-3 rounded-2xl bg-pinkcozy-coral text-white font-bold text-sm shadow-pill active:scale-95 transition">保存今日症状</button>
+        </div>
+      `);
+    }
+
+    function saveSymptoms(ds) {
+      const syms = [...document.querySelectorAll('.sym-chip.bg-pinkcozy-coral')].map(b => b.dataset.sym);
+      const moodBtn = document.querySelector('.mood-chip.bg-lavender-deep');
+      const pain = Number(document.getElementById('sym-pain').value || 0);
+      const flow = document.getElementById('sym-flow').value;
+      const custom = document.getElementById('sym-custom').value.trim();
+      state.periodSymptoms[ds] = { symptoms: syms, mood: moodBtn ? moodBtn.dataset.mood : '', pain, flow, custom };
+      saveState();
+      closeModal();
+      showToast(pain >= 3 ? '痛痛飞走～快敷个暖宝宝躺一会儿，太痛要去看医生哦！' : '记好啦，要对自己温柔一点哦～', 'normal');
+      renderPeriodPage();
+    }
+
+    /* ----------------------- 11. 页面 4：食物与卡路里管理系统 ----------------------- */
+    function renderFoodPage() {
+      if (!selectedFoodDate) selectedFoodDate = toLocalDateStr();
+      const dayFoods = state.foods.filter(f => f.date === selectedFoodDate);
+      const totalKcal = Math.round(dayFoods.reduce((s, f) => s + Number(f.kcal || 0), 0));
+      const totalP = Math.round(dayFoods.reduce((s, f) => s + Number(f.protein || 0), 0));
+      const totalF = Math.round(dayFoods.reduce((s, f) => s + Number(f.fat || 0), 0));
+      const totalC = Math.round(dayFoods.reduce((s, f) => s + Number(f.carb || 0), 0));
+
+      const meals = ['早餐', '午餐', '晚餐', '零食', '饮品'];
+      const mealEmojis = { '早餐': '🥐', '午餐': '🍱', '晚餐': '🍲', '零食': '🍪', '饮品': '☕' };
+
+      const filteredDb = state.foodDb.filter(item => {
+        const matchCat = foodCategoryFilter === 'all' || (foodCategoryFilter === 'fav' ? item.fav : item.category === foodCategoryFilter);
+        const matchQ = !foodSearchQuery || item.name.toLowerCase().includes(foodSearchQuery.toLowerCase());
+        return matchCat && matchQ;
+      });
+
+      document.getElementById('main-view').innerHTML = `
+        <div class="space-y-4">
+          <div class="flex flex-wrap items-center justify-between gap-2 px-1">
+            <div>
+              <h2 class="text-lg font-extrabold text-cocoa flex items-center gap-1.5"><span>🍙</span> 饮食与卡路里</h2>
+              <p class="text-xs text-cocoa-muted">吃饭是很幸福的事情，所有热量均为估算参考</p>
+            </div>
+            <input type="date" value="${selectedFoodDate}" onchange="selectedFoodDate=this.value; renderFoodPage();" class="px-3 py-1.5 rounded-2xl bg-cream-card border border-pinkcozy/70 text-xs font-bold text-cocoa outline-none shadow-sm" />
+          </div>
+
+          <!-- 每日饮食报告汇总 -->
+          <div class="cozy-card p-4 space-y-3 bg-gradient-to-br from-cream-card to-honey/35">
+            <div class="flex items-center justify-between">
+              <div>
+                <span class="text-xs font-bold text-cocoa-muted">${selectedFoodDate === toLocalDateStr() ? '今日' : selectedFoodDate} 估算总热量</span>
+                <div class="text-2xl font-extrabold text-cocoa">${totalKcal} <span class="text-xs font-bold text-cocoa-muted">kcal（估算）</span></div>
+              </div>
+              <div class="shrink-0">${renderFanxiSVG(dayFoods.length ? 'eat' : 'happy', 64, false)}</div>
+            </div>
+            <div class="grid grid-cols-3 gap-2 pt-1">
+              <div class="rounded-2xl bg-white/80 p-2 text-center">
+                <div class="text-[11px] font-bold text-cocoa-muted">蛋白质</div>
+                <div class="text-sm font-extrabold text-mintcozy-deep">${totalP}g</div>
+              </div>
+              <div class="rounded-2xl bg-white/80 p-2 text-center">
+                <div class="text-[11px] font-bold text-cocoa-muted">脂肪</div>
+                <div class="text-sm font-extrabold text-honey-deep">${totalF}g</div>
+              </div>
+              <div class="rounded-2xl bg-white/80 p-2 text-center">
+                <div class="text-[11px] font-bold text-cocoa-muted">碳水</div>
+                <div class="text-sm font-extrabold text-pinkcozy-deep">${totalC}g</div>
+              </div>
+            </div>
+          </div>
+
+          <!-- 5 大餐次记录区 -->
+          <div class="space-y-2.5">
+            ${meals.map(m => {
+              const list = dayFoods.filter(f => f.meal === m);
+              const subKcal = Math.round(list.reduce((s, f) => s + Number(f.kcal || 0), 0));
+              return `
+                <div class="cozy-card p-3.5">
+                  <div class="flex items-center justify-between mb-2">
+                    <div class="flex items-center gap-2">
+                      <span class="text-lg">${mealEmojis[m]}</span>
+                      <span class="text-sm font-extrabold text-cocoa">${m}</span>
+                      <span class="text-[11px] font-bold text-cocoa-muted">${subKcal ? `约 ${subKcal} kcal` : ''}</span>
+                    </div>
+                    <button onclick="openAddCustomFoodLog('${m}')" class="px-2.5 py-1 rounded-full bg-cream-soft hover:bg-pinkcozy-light text-[11px] font-bold text-cocoa transition">+ 手动添加</button>
+                  </div>
+                  ${list.length === 0 ? `
+                    <p class="text-[11px] text-cocoa-muted/80 pl-1">暂无记录，可以在下方食物库点击添加哦～</p>
+                  ` : `
+                    <div class="space-y-1.5">
+                      ${list.map(f => `
+                        <div class="flex items-center justify-between px-3 py-2 rounded-2xl bg-cream-soft/75">
+                          <div>
+                            <div class="text-xs font-bold text-cocoa">${esc(f.name)} <span class="text-cocoa-muted font-normal">×${f.amount}</span></div>
+                            <div class="text-[10px] text-cocoa-muted">约 ${Math.round(f.kcal)} kcal · 蛋${Math.round(f.protein)}g 脂${Math.round(f.fat)}g 碳${Math.round(f.carb)}g</div>
+                          </div>
+                          <button onclick="deleteFoodLog('${f.id}')" class="p-1.5 text-pinkcozy-coral hover:bg-white rounded-xl"><i data-lucide="trash-2" class="w-3.5 h-3.5"></i></button>
+                        </div>
+                      `).join('')}
+                    </div>
+                  `}
+                </div>
+              `;
+            }).join('')}
+          </div>
+
+          <!-- 可编辑的韩国/中餐基础食物数据库 -->
+          <div class="cozy-card p-4 space-y-3">
+            <div class="flex items-center justify-between gap-2">
+              <h3 class="text-sm font-extrabold text-cocoa">基础食物库（均标估算）</h3>
+              <button onclick="openFoodDbModal()" class="px-3 py-1 rounded-full bg-mintcozy text-cocoa text-[11px] font-bold">+ 新增自定义食物</button>
+            </div>
+            <div class="relative">
+              <i data-lucide="search" class="w-4 h-4 text-cocoa-muted absolute left-3.5 top-1/2 -translate-y-1/2"></i>
+              <input id="food-search-input" type="text" value="${esc(foodSearchQuery)}" oninput="foodSearchQuery=this.value; renderFoodPage(); document.getElementById('food-search-input').focus();" placeholder="搜索紫菜包饭、炸鸡、咖啡、小笼包…" class="w-full pl-9 pr-4 py-2.5 rounded-2xl bg-cream-soft border border-pinkcozy/60 text-xs font-semibold outline-none" />
+            </div>
+            <div class="flex gap-1.5 overflow-x-auto no-scrollbar pb-1">
+              ${[['all','全部'],['fav','❤️收藏'],['韩餐','韩餐'],['中餐','中餐'],['饮品','饮品'],['水果','水果'],['面包零食','面包零食']].map(([k, label]) => `
+                <button onclick="foodCategoryFilter='${k}'; renderFoodPage();" class="shrink-0 px-3 py-1 rounded-full text-[11px] font-bold transition ${foodCategoryFilter === k ? 'bg-pinkcozy-coral text-white' : 'bg-cream-soft text-cocoa-muted'}">${label}</button>
+              `).join('')}
+            </div>
+
+            ${filteredDb.length === 0 ? `
+              <div class="p-4 rounded-2xl bg-honey/50 text-center space-y-2">
+                <p class="text-xs font-bold text-cocoa">基础数据库中暂未找到该食物</p>
+                <p class="text-[11px] text-cocoa-muted">请手动添加热量与营养信息，切勿将猜测当作精准值哦。</p>
+                <button onclick="openFoodDbModal()" class="px-4 py-1.5 rounded-full bg-pinkcozy-coral text-white text-xs font-bold">手动新增此食物</button>
+              </div>
+            ` : `
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-2 max-h-96 overflow-y-auto pr-1">
+                ${filteredDb.map(item => `
+                  <div class="flex items-center justify-between p-2.5 rounded-2xl bg-cream-soft/70 border border-pinkcozy/35">
+                    <div class="min-w-0 pr-2">
+                      <div class="flex items-center gap-1">
+                        <span class="text-xs font-bold text-cocoa truncate">${esc(item.name)}</span>
+                        <span class="text-[9px] px-1.5 py-0.2 rounded-full bg-white text-cocoa-muted shrink-0">估算</span>
+                      </div>
+                      <div class="text-[10px] text-cocoa-muted truncate">${esc(item.unit)} · 约 ${item.kcal} kcal</div>
+                    </div>
+                    <div class="flex items-center gap-1 shrink-0">
+                      <button onclick="toggleFoodFav('${item.id}')" class="p-1.5 rounded-xl hover:bg-white text-xs">${item.fav ? '❤️' : '🤍'}</button>
+                      <button onclick="openFoodDbModal('${item.id}')" class="p-1.5 rounded-xl hover:bg-white text-cocoa-muted"><i data-lucide="pencil" class="w-3 h-3"></i></button>
+                      <button onclick="openAddDbFoodModal('${item.id}')" class="px-2.5 py-1 rounded-xl bg-pinkcozy-coral text-white text-[11px] font-bold">记这顿</button>
+                    </div>
+                  </div>
+                `).join('')}
+              </div>
+            `}
+          </div>
+        </div>
+      `;
+      refreshIcons();
+    }
+
+    function toggleFoodFav(id) {
+      const f = state.foodDb.find(i => i.id === id);
+      if (f) { f.fav = !f.fav; saveState(); renderFoodPage(); }
+    }
+
+    function openAddDbFoodModal(dbId) {
+      const item = state.foodDb.find(i => i.id === dbId);
+      if (!item) return;
+      openModal(`
+        <div class="space-y-4">
+          <div class="flex items-center justify-between">
+            <h3 class="font-extrabold text-base text-cocoa">添加：${esc(item.name)}</h3>
+            <button onclick="closeModal()" class="p-1.5 rounded-full bg-cream-soft text-cocoa-muted"><i data-lucide="x" class="w-4 h-4"></i></button>
+          </div>
+          <p class="text-xs text-cocoa-muted">参考份量：${esc(item.unit)} · 约 ${item.kcal} kcal（估算）</p>
+          <div class="grid grid-cols-2 gap-3">
+            <div>
+              <label class="text-xs font-bold text-cocoa-muted block mb-1">餐次</label>
+              <select id="af-meal" class="w-full px-3 py-2.5 rounded-2xl bg-cream-soft border border-pinkcozy/60 text-sm font-bold outline-none">
+                ${['早餐','午餐','晚餐','零食','饮品'].map(m => `<option value="${m}">${m}</option>`).join('')}
+              </select>
+            </div>
+            <div>
+              <label class="text-xs font-bold text-cocoa-muted block mb-1">分量倍率</label>
+              <input id="af-amt" type="number" step="0.25" min="0.25" value="1" class="w-full px-3 py-2.5 rounded-2xl bg-cream-soft border border-pinkcozy/60 text-sm font-bold outline-none" />
+            </div>
+          </div>
+          <div class="flex gap-2">
+            ${[0.5, 1, 1.5, 2].map(n => `<button onclick="document.getElementById('af-amt').value=${n}" class="flex-1 py-1.5 rounded-xl bg-cream-soft text-xs font-bold text-cocoa">${n}份</button>`).join('')}
+          </div>
+          <button onclick="confirmAddDbFood('${item.id}')" class="w-full py-3 rounded-2xl bg-pinkcozy-coral text-white font-bold text-sm shadow-pill">记录这顿饭</button>
+        </div>
+      `);
+    }
+
+    function confirmAddDbFood(dbId) {
+      const item = state.foodDb.find(i => i.id === dbId);
+      const meal = document.getElementById('af-meal').value;
+      const amt = Math.max(0.1, Number(document.getElementById('af-amt').value || 1));
+      state.foods.push({
+        id: uid('fd'),
+        date: selectedFoodDate || toLocalDateStr(),
+        meal,
+        name: item.name,
+        amount: amt,
+        unit: item.unit,
+        kcal: item.kcal * amt,
+        protein: (item.protein || 0) * amt,
+        fat: (item.fat || 0) * amt,
+        carb: (item.carb || 0) * amt,
+      });
+      addStars(4);
+      saveState();
+      closeModal();
+      showToast('姐姐今天吃了这个呀！看起来好好吃，吃饭是最幸福的事～ 🍙', 'mint');
+      renderFoodPage();
+    }
+
+    function openAddCustomFoodLog(meal = '午餐') {
+      openModal(`
+        <div class="space-y-3.5">
+          <div class="flex items-center justify-between">
+            <h3 class="font-extrabold text-base text-cocoa">手动记录${meal}</h3>
+            <button onclick="closeModal()" class="p-1.5 rounded-full bg-cream-soft text-cocoa-muted"><i data-lucide="x" class="w-4 h-4"></i></button>
+          </div>
+          <input id="cf-name" type="text" placeholder="食物名称（必填）" class="w-full px-3.5 py-2.5 rounded-2xl bg-cream-soft border border-pinkcozy/60 text-sm font-semibold outline-none" />
+          <div class="grid grid-cols-2 gap-2">
+            <input id="cf-kcal" type="number" placeholder="估算热量 kcal" class="w-full px-3.5 py-2.5 rounded-2xl bg-cream-soft border border-pinkcozy/60 text-sm outline-none" />
+            <input id="cf-p" type="number" placeholder="蛋白质 g (可选)" class="w-full px-3.5 py-2.5 rounded-2xl bg-cream-soft border border-pinkcozy/60 text-sm outline-none" />
+            <input id="cf-f" type="number" placeholder="脂肪 g (可选)" class="w-full px-3.5 py-2.5 rounded-2xl bg-cream-soft border border-pinkcozy/60 text-sm outline-none" />
+            <input id="cf-c" type="number" placeholder="碳水 g (可选)" class="w-full px-3.5 py-2.5 rounded-2xl bg-cream-soft border border-pinkcozy/60 text-sm outline-none" />
+          </div>
+          <button onclick="saveCustomFoodLog('${meal}')" class="w-full py-3 rounded-2xl bg-pinkcozy-coral text-white font-bold text-sm shadow-pill">添加记录</button>
+        </div>
+      `);
+    }
+
+    function saveCustomFoodLog(meal) {
+      const name = document.getElementById('cf-name').value.trim();
+      if (!name) { showToast('请输入食物名称哦', 'warn'); return; }
+      state.foods.push({
+        id: uid('fd'),
+        date: selectedFoodDate || toLocalDateStr(),
+        meal,
+        name,
+        amount: 1,
+        unit: '1份',
+        kcal: Number(document.getElementById('cf-kcal').value || 0),
+        protein: Number(document.getElementById('cf-p').value || 0),
+        fat: Number(document.getElementById('cf-f').value || 0),
+        carb: Number(document.getElementById('cf-c').value || 0),
+      });
+      addStars(4);
+      saveState();
+      closeModal();
+      showToast('记好啦！不要因为数字而不开心，好好吃饭最重要～', 'mint');
+      renderFoodPage();
+    }
+
+    function deleteFoodLog(id) {
+      state.foods = state.foods.filter(f => f.id !== id);
+      saveState();
+      renderFoodPage();
+    }
+
+    function openFoodDbModal(editId = null) {
+      const ex = editId ? state.foodDb.find(i => i.id === editId) : null;
+      openModal(`
+        <div class="space-y-3">
+          <div class="flex items-center justify-between">
+            <h3 class="font-extrabold text-base text-cocoa">${ex ? '编辑食物库条目' : '新增自定义食物'}</h3>
+            <button onclick="closeModal()" class="p-1.5 rounded-full bg-cream-soft text-cocoa-muted"><i data-lucide="x" class="w-4 h-4"></i></button>
+          </div>
+          <input id="db-name" value="${ex ? esc(ex.name) : ''}" placeholder="食物名称" class="w-full px-3.5 py-2.5 rounded-2xl bg-cream-soft border border-pinkcozy/60 text-sm outline-none" />
+          <div class="grid grid-cols-2 gap-2">
+            <select id="db-cat" class="w-full px-3 py-2.5 rounded-2xl bg-cream-soft border border-pinkcozy/60 text-sm outline-none">
+              ${['韩餐','中餐','饮品','水果','面包零食'].map(c => `<option value="${c}" ${ex && ex.category === c ? 'selected' : ''}>${c}</option>`).join('')}
+            </select>
+            <input id="db-unit" value="${ex ? esc(ex.unit) : '1份'}" placeholder="份量单位" class="w-full px-3 py-2.5 rounded-2xl bg-cream-soft border border-pinkcozy/60 text-sm outline-none" />
+            <input id="db-kcal" type="number" value="${ex ? ex.kcal : ''}" placeholder="估算热量 kcal" class="w-full px-3 py-2.5 rounded-2xl bg-cream-soft border border-pinkcozy/60 text-sm outline-none" />
+            <input id="db-p" type="number" value="${ex ? ex.protein : ''}" placeholder="蛋白质 g" class="w-full px-3 py-2.5 rounded-2xl bg-cream-soft border border-pinkcozy/60 text-sm outline-none" />
+            <input id="db-f" type="number" value="${ex ? ex.fat : ''}" placeholder="脂肪 g" class="w-full px-3 py-2.5 rounded-2xl bg-cream-soft border border-pinkcozy/60 text-sm outline-none" />
+            <input id="db-c" type="number" value="${ex ? ex.carb : ''}" placeholder="碳水 g" class="w-full px-3 py-2.5 rounded-2xl bg-cream-soft border border-pinkcozy/60 text-sm outline-none" />
+          </div>
+          <div class="flex gap-2 pt-1">
+            ${ex ? `<button onclick="deleteFoodDb('${ex.id}')" class="px-4 py-2.5 rounded-2xl bg-pinkcozy-light text-pinkcozy-deep font-bold text-xs">删除</button>` : ''}
+            <button onclick="saveFoodDb('${editId || ''}')" class="flex-1 py-2.5 rounded-2xl bg-pinkcozy-coral text-white font-bold text-sm shadow-pill">保存到食物库</button>
+          </div>
+        </div>
+      `);
+    }
+
+    function saveFoodDb(editId) {
+      const name = document.getElementById('db-name').value.trim();
+      if (!name) { showToast('请输入食物名称哦', 'warn'); return; }
+      const obj = {
+        id: editId || uid('fdb'),
+        name,
+        category: document.getElementById('db-cat').value,
+        unit: document.getElementById('db-unit').value.trim() || '1份',
+        kcal: Number(document.getElementById('db-kcal').value || 0),
+        protein: Number(document.getElementById('db-p').value || 0),
+        fat: Number(document.getElementById('db-f').value || 0),
+        carb: Number(document.getElementById('db-c').value || 0),
+        fav: false,
+      };
+      if (editId) {
+        const idx = state.foodDb.findIndex(i => i.id === editId);
+        if (idx >= 0) state.foodDb[idx] = { ...state.foodDb[idx], ...obj, fav: state.foodDb[idx].fav };
+      } else {
+        state.foodDb.unshift(obj);
+      }
+      saveState();
+      closeModal();
+      showToast('已更新你的专属食物库！', 'mint');
+      renderFoodPage();
+    }
+
+    function deleteFoodDb(id) {
+      state.foodDb = state.foodDb.filter(i => i.id !== id);
+      saveState();
+      closeModal();
+      renderFoodPage();
+    }
+
+    /* ----------------------- 12. 页面 5：饮水管理 ----------------------- */
+    function renderWaterPage() {
+      const today = toLocalDateStr();
+      const goal = state.profile.waterGoalMl || 1800;
+      const list = state.waters.filter(w => w.date === today);
+      const total = list.reduce((s, w) => s + Number(w.ml || 0), 0);
+      const pct = Math.min(100, Math.round((total / goal) * 100));
+
+      document.getElementById('main-view').innerHTML = `
+        <div class="space-y-4">
+          <div class="flex items-center justify-between px-1">
+            <div>
+              <h2 class="text-lg font-extrabold text-cocoa flex items-center gap-1.5"><span>💧</span> 饮水管理</h2>
+              <p class="text-xs text-cocoa-muted">小口小口慢慢喝，身体会水润润的</p>
+            </div>
+            <button onclick="navigate('reminders')" class="px-3 py-1.5 rounded-full bg-skycozy text-cocoa text-xs font-bold">喝水提醒</button>
+          </div>
+
+          <!-- 水杯水位动画 + 杋嘻抱水杯 -->
+          <div class="cozy-card p-5 bg-gradient-to-br from-skycozy-light via-white to-mintcozy-light/40 flex flex-col sm:flex-row items-center justify-around gap-5">
+            <div class="flex items-center gap-4">
+              <div class="cup-wave-wrap w-24 h-36">
+                <div class="cup-wave-fill" style="height:${pct}%"></div>
+                <div class="relative z-10 h-full flex flex-col items-center justify-center">
+                  <span class="text-xl font-extrabold text-cocoa drop-shadow-sm">${pct}%</span>
+                  <span class="text-[10px] font-bold text-cocoa/80">${total}ml</span>
+                </div>
+              </div>
+              ${renderFanxiSVG('drink', 110, false)}
+            </div>
+            <div class="text-center sm:text-left space-y-1.5">
+              <div class="text-2xl font-extrabold text-cocoa">${total} <span class="text-sm text-cocoa-muted">/ ${goal} ml</span></div>
+              <p class="text-xs text-cocoa-muted">${pct >= 100 ? '今天的饮水目标达成啦，超级棒！' : `还差约 ${Math.max(0, goal - total)} ml，杋嘻陪你一起喝～`}</p>
+              <button onclick="editWaterGoal()" class="text-xs font-bold text-skycozy-deep underline">修改每日目标</button>
+            </div>
+          </div>
+
+          <!-- 一键记录按钮 -->
+          <div class="cozy-card p-4 space-y-2.5">
+            <h3 class="text-sm font-extrabold text-cocoa">一键记一杯</h3>
+            <div class="grid grid-cols-4 gap-2">
+              ${[100, 200, 300, 500].map(ml => `
+                <button onclick="addWater(${ml})" class="py-3 rounded-2xl bg-skycozy-light hover:bg-skycozy border border-skycozy font-extrabold text-xs text-cocoa transition active:scale-95">+${ml}ml</button>
+              `).join('')}
+            </div>
+            <div class="flex gap-2 pt-1">
+              <input id="custom-water-ml" type="number" min="10" max="2000" placeholder="自定义毫升数 (ml)" class="flex-1 px-3.5 py-2 rounded-2xl bg-cream-soft border border-skycozy text-xs font-semibold outline-none" />
+              <button onclick="const v=Number(document.getElementById('custom-water-ml').value); if(v>0) addWater(v);" class="px-4 py-2 rounded-2xl bg-skycozy-deep text-white font-bold text-xs">记录</button>
+            </div>
+          </div>
+
+          <!-- 近 7 日饮水统计图 -->
+          <div class="cozy-card p-4 space-y-2">
+            <h3 class="text-sm font-extrabold text-cocoa">近 7 日饮水趋势</h3>
+            <div class="h-44 w-full"><canvas id="waterChart"></canvas></div>
+          </div>
+
+          <!-- 今日饮水时间记录 -->
+          <div class="cozy-card p-4 space-y-2">
+            <h3 class="text-sm font-extrabold text-cocoa">今日饮水明细（${list.length}）</h3>
+            ${list.length === 0 ? `<p class="text-xs text-cocoa-muted text-center py-4">今天还没记饮水哦，先喝一小口润润喉吧～</p>` : `
+              <div class="space-y-1.5">
+                ${list.map(w => `
+                  <div class="flex items-center justify-between px-3 py-2 rounded-2xl bg-skycozy-light/55">
+                    <span class="text-xs font-bold text-cocoa">💧 ${w.ml} ml <span class="text-cocoa-muted font-normal ml-2">${w.time}</span></span>
+                    <button onclick="state.waters=state.waters.filter(x=>x.id!=='${w.id}');saveState();renderWaterPage();" class="p-1 text-pinkcozy-coral"><i data-lucide="trash-2" class="w-3.5 h-3.5"></i></button>
+                  </div>
+                `).join('')}
+              </div>
+            `}
+          </div>
+        </div>
+      `;
+      refreshIcons();
+      drawWaterChart();
+    }
+
+    function addWater(ml) {
+      state.waters.unshift({ id: uid('w'), date: toLocalDateStr(), time: toLocalTimeStr(), ml });
+      addStars(2);
+      saveState();
+      showToast(`咕噜咕噜～喝了 ${ml}ml！杋嘻超开心 💧`, 'sky');
+      renderWaterPage();
+    }
+
+    function editWaterGoal() {
+      openModal(`
+        <div class="space-y-3">
+          <h3 class="font-extrabold text-base text-cocoa">设置每日饮水目标</h3>
+          <input id="wg-inp" type="number" min="500" max="5000" step="100" value="${state.profile.waterGoalMl || 1800}" class="w-full px-4 py-2.5 rounded-2xl bg-cream-soft border border-skycozy text-sm font-bold outline-none" />
+          <button onclick="state.profile.waterGoalMl=Math.max(500,Number(document.getElementById('wg-inp').value||1800));saveState();closeModal();renderWaterPage();" class="w-full py-2.5 rounded-2xl bg-skycozy-deep text-white font-bold text-sm">保存目标</button>
+        </div>
+      `);
+    }
+
+    function drawWaterChart() {
+      const canvas = document.getElementById('waterChart');
+      if (!canvas) return;
+      const today = toLocalDateStr();
+      const days = Array.from({ length: 7 }, (_, i) => addDays(today, i - 6));
+      const vals = days.map(d => state.waters.filter(w => w.date === d).reduce((s, w) => s + Number(w.ml || 0), 0));
+      activeCharts.water = new Chart(canvas, {
+        type: 'bar',
+        data: {
+          labels: days.map(d => d.slice(5)),
+          datasets: [{ label: '饮水量 (ml)', data: vals, backgroundColor: '#9FD0FF', borderRadius: 10 }]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          plugins: { legend: { display: false } },
+          scales: {
+            x: { grid: { display: false }, ticks: { color: '#8A6F5E', font: { size: 11 } } },
+            y: { beginAtZero: true, grid: { color: 'rgba(200,142,94,0.1)' }, ticks: { color: '#8A6F5E', font: { size: 11 } } },
+          }
+        }
+      });
+    }
+
+    /* ----------------------- 13. 页面 6：健康习惯与睡眠 ----------------------- */
+    function renderHabitsPage() {
+      const today = toLocalDateStr();
+      const doneIds = state.habitLogs[today] || [];
+      const todaySleep = state.sleeps.find(s => s.date === today) || null;
+      const todayEx = state.exercises.filter(e => e.date === today);
+
+      document.getElementById('main-view').innerHTML = `
+        <div class="space-y-4">
+          <div class="px-1">
+            <h2 class="text-lg font-extrabold text-cocoa flex items-center gap-1.5"><span>🌙</span> 睡眠与健康习惯</h2>
+            <p class="text-xs text-cocoa-muted">每天完成一点点就超棒，没做到也没关系哦</p>
+          </div>
+
+          <!-- 今日睡眠卡片 -->
+          <div class="cozy-card p-4 space-y-3">
+            <div class="flex items-center justify-between">
+              <h3 class="text-sm font-extrabold text-cocoa flex items-center gap-1.5"><span>😴</span> 睡眠记录</h3>
+              <button onclick="openSleepModal()" class="px-3 py-1.5 rounded-full bg-lavender text-cocoa text-xs font-bold">${todaySleep ? '修改睡眠' : '+ 记睡眠'}</button>
+            </div>
+            ${todaySleep ? `
+              <div class="p-3.5 rounded-2xl bg-skycozy-light/60 flex items-center justify-between">
+                <div>
+                  <div class="text-lg font-extrabold text-cocoa">${todaySleep.hours} 小时</div>
+                  <div class="text-[11px] text-cocoa-muted">${todaySleep.bedTime} 入睡 → ${todaySleep.wakeTime} 起床</div>
+                </div>
+                <div class="text-sm">${'⭐'.repeat(todaySleep.quality || 4)}</div>
+              </div>
+            ` : `<p class="text-xs text-cocoa-muted py-2">昨晚睡得怎么样呀？记一下入睡和起床时间吧～</p>`}
+          </div>
+
+          <!-- 每日健康习惯打卡 -->
+          <div class="cozy-card p-4 space-y-3">
+            <div class="flex items-center justify-between">
+              <h3 class="text-sm font-extrabold text-cocoa">今日健康打卡（${doneIds.filter(id => state.habits.some(h => h.id === id)).length}/${state.habits.length}）</h3>
+              <button onclick="openAddHabitModal()" class="px-3 py-1 rounded-full bg-mintcozy text-cocoa text-xs font-bold">+ 新习惯</button>
+            </div>
+            <div class="space-y-2">
+              ${state.habits.map(h => {
+                const checked = doneIds.includes(h.id);
+                return `
+                  <div class="flex items-center justify-between p-3 rounded-2xl border transition ${checked ? 'bg-mintcozy-light border-mintcozy-deep/40' : 'bg-cream-soft/65 border-pinkcozy/35'}">
+                    <button onclick="toggleHabit('${h.id}')" class="flex items-center gap-3 flex-1 text-left">
+                      <span class="w-6 h-6 rounded-full flex items-center justify-center text-xs font-bold ${checked ? 'bg-mintcozy-deep text-white' : 'bg-white border border-pinkcozy'}">${checked ? '✓' : ''}</span>
+                      <span class="text-base">${esc(h.icon)}</span>
+                      <span class="text-sm font-bold text-cocoa ${checked ? 'line-through opacity-75' : ''}">${esc(h.name)}</span>
+                    </button>
+                    <button onclick="deleteHabit('${h.id}')" class="p-1.5 text-cocoa-muted/60 hover:text-pinkcozy-coral"><i data-lucide="x" class="w-3.5 h-3.5"></i></button>
+                  </div>`;
+              }).join('')}
+            </div>
+          </div>
+
+          <!-- 日常运动与散步 -->
+          <div class="cozy-card p-4 space-y-3">
+            <div class="flex items-center justify-between">
+              <h3 class="text-sm font-extrabold text-cocoa">运动与散步记录</h3>
+              <button onclick="openExerciseModal()" class="px-3 py-1 rounded-full bg-honey text-cocoa text-xs font-bold">+ 记运动</button>
+            </div>
+            ${todayEx.length === 0 ? `<p class="text-xs text-cocoa-muted py-2">去楼下散步 10 分钟、做个拉伸也算超棒的运动哦！</p>` : `
+              <div class="space-y-1.5">
+                ${todayEx.map(e => `
+                  <div class="flex items-center justify-between px-3 py-2 rounded-2xl bg-honey/45">
+                    <span class="text-xs font-bold text-cocoa">${esc(e.type)} · ${e.minutes} 分钟 · ${esc(e.feel)}${e.steps ? ` · ${e.steps}步` : ''}</span>
+                    <button onclick="state.exercises=state.exercises.filter(x=>x.id!=='${e.id}');saveState();renderHabitsPage();" class="text-pinkcozy-coral p-1"><i data-lucide="trash-2" class="w-3.5 h-3.5"></i></button>
+                  </div>
+                `).join('')}
+              </div>
+            `}
+          </div>
+        </div>
+      `;
+      refreshIcons();
+    }
+
+    function toggleHabit(id) {
+      const today = toLocalDateStr();
+      if (!state.habitLogs[today]) state.habitLogs[today] = [];
+      const idx = state.habitLogs[today].indexOf(id);
+      if (idx >= 0) {
+        state.habitLogs[today].splice(idx, 1);
+      } else {
+        state.habitLogs[today].push(id);
+        addStars(4);
+        showToast('打卡成功！杋嘻给你一个大大的拥抱～ ✨', 'mint');
+      }
+      saveState();
+      renderHabitsPage();
+    }
+
+    function openAddHabitModal() {
+      openModal(`
+        <div class="space-y-3">
+          <h3 class="font-extrabold text-base text-cocoa">新增自定义小习惯</h3>
+          <div class="flex gap-2">
+            <input id="hb-icon" value="🌸" class="w-14 text-center py-2.5 rounded-2xl bg-cream-soft border border-pinkcozy/60 text-lg outline-none" />
+            <input id="hb-name" placeholder="例如：睡前泡脚、吃维生素" class="flex-1 px-3.5 py-2.5 rounded-2xl bg-cream-soft border border-pinkcozy/60 text-sm outline-none" />
+          </div>
+          <button onclick="const n=document.getElementById('hb-name').value.trim(); if(n){state.habits.push({id:uid('hb'),icon:document.getElementById('hb-icon').value||'🌸',name:n});saveState();closeModal();renderHabitsPage();}" class="w-full py-2.5 rounded-2xl bg-mintcozy-deep text-white font-bold text-sm">添加小习惯</button>
+        </div>
+      `);
+    }
+
+    function deleteHabit(id) {
+      state.habits = state.habits.filter(h => h.id !== id);
+      saveState();
+      renderHabitsPage();
+    }
+
+    function openSleepModal() {
+      const today = toLocalDateStr();
+      const ex = state.sleeps.find(s => s.date === today);
+      openModal(`
+        <div class="space-y-3.5">
+          <h3 class="font-extrabold text-base text-cocoa">记录昨晚睡眠</h3>
+          <div class="grid grid-cols-2 gap-2.5">
+            <div><label class="text-xs font-bold text-cocoa-muted">入睡时间</label><input id="sl-bed" type="time" value="${ex ? ex.bedTime : '23:30'}" class="w-full px-3 py-2.5 rounded-2xl bg-cream-soft border border-pinkcozy/60 text-sm font-bold mt-1" /></div>
+            <div><label class="text-xs font-bold text-cocoa-muted">起床时间</label><input id="sl-wake" type="time" value="${ex ? ex.wakeTime : '07:30'}" class="w-full px-3 py-2.5 rounded-2xl bg-cream-soft border border-pinkcozy/60 text-sm font-bold mt-1" /></div>
+          </div>
+          <div>
+            <label class="text-xs font-bold text-cocoa-muted">睡眠质量</label>
+            <select id="sl-q" class="w-full px-3 py-2.5 rounded-2xl bg-cream-soft border border-pinkcozy/60 text-sm font-bold mt-1">
+              ${[5,4,3,2,1].map(q => `<option value="${q}" ${(ex?.quality || 4) === q ? 'selected' : ''}>${'⭐'.repeat(q)}（${['','没睡好','有点浅','一般般','蛮舒服','超香甜'][q]}）</option>`).join('')}
+            </select>
+          </div>
+          <button onclick="saveSleep()" class="w-full py-2.5 rounded-2xl bg-lavender-deep text-white font-bold text-sm">保存睡眠记录</button>
+        </div>
+      `);
+    }
+
+    function saveSleep() {
+      const bed = document.getElementById('sl-bed').value;
+      const wake = document.getElementById('sl-wake').value;
+      const q = Number(document.getElementById('sl-q').value || 4);
+      const [bh, bm] = bed.split(':').map(Number);
+      const [wh, wm] = wake.split(':').map(Number);
+      let mins = (wh * 60 + wm) - (bh * 60 + bm);
+      if (mins <= 0) mins += 1440; // 自动处理跨夜
+      const hours = Number((mins / 60).toFixed(1));
+      const today = toLocalDateStr();
+      const idx = state.sleeps.findIndex(s => s.date === today);
+      if (idx >= 0) state.sleeps[idx] = { ...state.sleeps[idx], bedTime: bed, wakeTime: wake, hours, quality: q };
+      else { state.sleeps.push({ id: uid('sl'), date: today, bedTime: bed, wakeTime: wake, hours, quality: q }); addStars(4); }
+      saveState();
+      closeModal();
+      showToast(`睡了 ${hours} 小时呀，好好休息身体才能充满能量！`, 'sky');
+      renderHabitsPage();
+    }
+
+    function openExerciseModal() {
+      openModal(`
+        <div class="space-y-3">
+          <h3 class="font-extrabold text-base text-cocoa">记录运动 / 散步</h3>
+          <select id="ex-type" class="w-full px-3.5 py-2.5 rounded-2xl bg-cream-soft border border-pinkcozy/60 text-sm font-bold">
+            ${['散步','拉伸','瑜伽','慢跑','骑行','力量训练','跳舞'].map(t => `<option value="${t}">${t}</option>`).join('')}
+          </select>
+          <div class="grid grid-cols-2 gap-2">
+            <input id="ex-min" type="number" min="1" value="20" placeholder="时长(分钟)" class="w-full px-3.5 py-2.5 rounded-2xl bg-cream-soft border border-pinkcozy/60 text-sm font-bold" />
+            <input id="ex-steps" type="number" placeholder="步数(可选)" class="w-full px-3.5 py-2.5 rounded-2xl bg-cream-soft border border-pinkcozy/60 text-sm" />
+          </div>
+          <select id="ex-feel" class="w-full px-3.5 py-2.5 rounded-2xl bg-cream-soft border border-pinkcozy/60 text-sm font-bold">
+            <option value="轻松舒服">轻松舒服</option>
+            <option value="微微出汗">微微出汗</option>
+            <option value="有点累但开心">有点累但开心</option>
+          </select>
+          <button onclick="state.exercises.push({id:uid('ex'),date:toLocalDateStr(),type:document.getElementById('ex-type').value,minutes:Number(document.getElementById('ex-min').value||20),steps:document.getElementById('ex-steps').value,feel:document.getElementById('ex-feel').value});addStars(5);saveState();closeModal();showToast('动一动真舒服呀！杋嘻为你点赞～','mint');renderHabitsPage();" class="w-full py-2.5 rounded-2xl bg-mintcozy-deep text-white font-bold text-sm">保存运动记录</button>
+        </div>
+      `);
+    }
+
+    /* ----------------------- 14. 页面 7：健康日记 ----------------------- */
+    function renderDiaryPage() {
+      if (!selectedDiaryDate) selectedDiaryDate = toLocalDateStr();
+      const d = selectedDiaryDate;
+      const wList = state.weights.filter(w => w.date === d);
+      const fList = state.foods.filter(f => f.date === d);
+      const kcal = Math.round(fList.reduce((s, f) => s + Number(f.kcal || 0), 0));
+      const water = state.waters.filter(w => w.date === d).reduce((s, w) => s + Number(w.ml || 0), 0);
+      const sl = state.sleeps.find(s => s.date === d);
+      const doneH = (state.habitLogs[d] || []).filter(id => state.habits.some(h => h.id === id));
+      const sym = state.periodSymptoms[d];
+      const noteObj = state.diaries[d] || { note: '', mood: '平静' };
+
+      const autoSummary = `今天${state.profile.nickname}${fList.length ? '好好吃饭了' : '还没记饮食'}${water > 0 ? `，也记得喝了 ${water}ml 水` : ''}${sl ? `，睡了 ${sl.hours} 小时` : ''}。今天没有做到的事情也没关系，明天继续慢慢来。杋嘻会一直陪着你哦！`;
+
+      document.getElementById('main-view').innerHTML = `
+        <div class="space-y-4">
+          <div class="flex items-center justify-between px-1">
+            <div>
+              <h2 class="text-lg font-extrabold text-cocoa flex items-center gap-1.5"><span>📖</span> 健康日记</h2>
+              <p class="text-xs text-cocoa-muted">每天自动生成一份温柔手账</p>
+            </div>
+            <input type="date" value="${d}" onchange="selectedDiaryDate=this.value;renderDiaryPage();" class="px-3 py-1.5 rounded-2xl bg-cream-card border border-pinkcozy/70 text-xs font-bold text-cocoa outline-none" />
+          </div>
+
+          <div class="cozy-card p-5 space-y-4 bg-gradient-to-br from-cream-card via-white to-pinkcozy-light/45 border-2 border-dashed border-pinkcozy">
+            <div class="flex items-center justify-between border-b border-pinkcozy/50 pb-3">
+              <div>
+                <h3 class="font-cute text-lg text-cocoa">${formatDisplayDate(d)}</h3>
+                <span class="text-[11px] font-bold text-pinkcozy-deep">今日心情贴纸：${esc(noteObj.mood || '平静')}</span>
+              </div>
+              ${renderFanxiSVG('happy', 62, false)}
+            </div>
+
+            <div class="grid grid-cols-2 sm:grid-cols-4 gap-2 text-xs">
+              <div class="p-2.5 rounded-2xl bg-white/85"><span class="text-cocoa-muted block">体重</span><strong>${wList.length ? `${wList[0].value} kg` : '未记录'}</strong></div>
+              <div class="p-2.5 rounded-2xl bg-white/85"><span class="text-cocoa-muted block">饮食估算</span><strong>${fList.length ? `${kcal} kcal` : '未记录'}</strong></div>
+              <div class="p-2.5 rounded-2xl bg-white/85"><span class="text-cocoa-muted block">饮水量</span><strong>${water} ml</strong></div>
+              <div class="p-2.5 rounded-2xl bg-white/85"><span class="text-cocoa-muted block">睡眠 / 习惯</span><strong>${sl ? `${sl.hours}h` : '—'} · ${doneH.length}项</strong></div>
+            </div>
+
+            ${sym && sym.symptoms?.length ? `<p class="text-xs px-3 py-2 rounded-2xl bg-lavender/60 text-cocoa">身体小记录：${esc(sym.symptoms.join('、'))}</p>` : ''}
+
+            <div class="p-3.5 rounded-2xl bg-honey/40 border border-honey-deep/20">
+              <div class="text-[11px] font-bold text-caramel mb-1">🧸 杋嘻的今日总结：</div>
+              <p class="text-xs sm:text-sm text-cocoa leading-relaxed">${esc(autoSummary)}</p>
+            </div>
+
+            <div class="space-y-2">
+              <div class="flex items-center justify-between">
+                <label class="text-xs font-bold text-cocoa-muted">写点属于今天的悄悄话</label>
+                <div class="flex gap-1">
+                  ${['开心','平静','有点累','委屈','满足'].map(m => `
+                    <button onclick="saveDiaryMood('${d}','${m}')" class="px-2 py-0.5 rounded-full text-[10px] font-bold ${noteObj.mood === m ? 'bg-pinkcozy-coral text-white' : 'bg-cream-soft text-cocoa-muted'}">${m}</button>
+                  `).join('')}
+                </div>
+              </div>
+              <textarea id="diary-note" rows="4" placeholder="今天发生了什么小事？随时记下来吧…" class="w-full p-3.5 rounded-2xl bg-white/90 border border-pinkcozy/60 text-sm text-cocoa outline-none focus:ring-2 focus:ring-pinkcozy-coral">${esc(noteObj.note || '')}</textarea>
+              <button onclick="saveDiaryNote('${d}')" class="w-full py-2.5 rounded-2xl bg-pinkcozy-coral text-white font-bold text-sm shadow-pill active:scale-95 transition">保存这篇日记</button>
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    function saveDiaryMood(d, m) {
+      if (!state.diaries[d]) state.diaries[d] = { note: '', mood: m };
+      state.diaries[d].mood = m;
+      saveState();
+      renderDiaryPage();
+    }
+
+    function saveDiaryNote(d) {
+      const note = document.getElementById('diary-note').value;
+      if (!state.diaries[d]) state.diaries[d] = { note: '', mood: '平静' };
+      state.diaries[d].note = note;
+      addStars(5);
+      saveState();
+      showToast('日记夹好啦～谢谢你把今天分享给杋嘻 📖', 'mint');
+    }
+
+    /* ----------------------- 15. 页面 8：杋嘻 AI 互动陪伴聊天（核心） ----------------------- */
+    let chatPoseTemp = 'happy';
+
+    function renderChatPage() {
+      const share = state.aiConfig.shareHealthData;
+      const hasCustomKey = Boolean(state.aiConfig.customApiKey);
+      document.getElementById('main-view').innerHTML = `
+        <div class="flex flex-col h-[calc(100vh-175px)] min-h-[480px] cozy-card overflow-hidden">
+          <!-- 聊天页顶部：杋嘻形象 + 隐私授权开关 -->
+          <div class="px-4 py-3 bg-gradient-to-r from-pinkcozy-light via-white to-skycozy-light border-b border-pinkcozy/60 flex items-center justify-between gap-2">
+            <div class="flex items-center gap-2.5">
+              <div id="chat-avatar-box">${renderFanxiSVG(chatPoseTemp, 52, false)}</div>
+              <div>
+                <h2 class="text-sm font-extrabold text-cocoa flex items-center gap-1.5">小狗熊杋嘻 <span class="w-2 h-2 rounded-full bg-mintcozy-deep"></span></h2>
+                <p class="text-[10px] font-semibold text-cocoa-muted">${state.aiConfig.mode === 'local' ? '本地温暖陪伴模式' : 'AI 陪伴模式（异常时自动切本地）'}</p>
+              </div>
+            </div>
+            <div class="flex items-center gap-1.5">
+              <button onclick="toggleShareHealth()" class="px-2.5 py-1 rounded-full text-[10px] font-bold border transition ${share ? 'bg-mintcozy-light border-mintcozy-deep/40 text-mintcozy-deep' : 'bg-cream-soft border-pinkcozy text-cocoa-muted'}">
+                ${share ? '已参考健康数据' : '未读取健康数据'}
+              </button>
+              <button onclick="clearChats()" title="清空对话" class="p-1.5 rounded-xl bg-white/80 text-cocoa-muted hover:text-pinkcozy-coral"><i data-lucide="trash-2" class="w-3.5 h-3.5"></i></button>
+            </div>
+          </div>
+
+          <!-- 聊天消息流 -->
+          <div id="chat-scroll" class="flex-1 overflow-y-auto p-4 space-y-3 bg-cream/40">
+            ${state.chats.map(c => `
+              <div class="flex ${c.role === 'user' ? 'justify-end' : 'justify-start'} items-end gap-2">
+                ${c.role === 'fanxi' ? `<span class="text-xl mb-1 shrink-0">🧸</span>` : ''}
+                <div class="max-w-[82%] px-3.5 py-2.5 text-sm leading-relaxed ${c.role === 'user' ? 'chat-user' : 'chat-fanxi'}">
+                  <div>${esc(c.text)}</div>
+                  <div class="text-[9px] text-cocoa-muted/80 mt-1 ${c.role === 'user' ? 'text-right' : ''}">${c.time || ''}</div>
+                </div>
+              </div>
+            `).join('')}
+          </div>
+
+          <!-- 快捷话题气泡 -->
+          <div class="px-3 py-2 flex gap-1.5 overflow-x-auto no-scrollbar bg-cream-card border-t border-pinkcozy/40">
+            ${['我今天又胖了','今天吃了好多东西','今天肚子好痛','我什么都不想做','提醒我喝水','晚安杋嘻'].map(t => `
+              <button onclick="sendChatMessage('${t}')" class="shrink-0 px-3 py-1 rounded-full bg-cream-soft hover:bg-pinkcozy-light text-[11px] font-bold text-cocoa transition">${t}</button>
+            `).join('')}
+          </div>
+
+          <!-- 输入框 -->
+          <form onsubmit="event.preventDefault(); sendChatMessage();" class="p-3 bg-cream-card border-t border-pinkcozy/50 flex items-center gap-2">
+            <input id="chat-input" type="text" placeholder="和杋嘻说说今天的事情吧…" class="flex-1 px-4 py-2.5 rounded-full bg-cream-soft border border-pinkcozy/70 text-sm outline-none focus:ring-2 focus:ring-pinkcozy-coral" />
+            <button type="submit" class="w-10 h-10 rounded-full bg-pinkcozy-coral text-white flex items-center justify-center shadow-pill active:scale-95 transition shrink-0">
+              <i data-lucide="send" class="w-4 h-4"></i>
+            </button>
+          </form>
+        </div>
+      `;
+      refreshIcons();
+      const sc = document.getElementById('chat-scroll');
+      if (sc) sc.scrollTop = sc.scrollHeight;
+    }
+
+    function toggleShareHealth() {
+      state.aiConfig.shareHealthData = !state.aiConfig.shareHealthData;
+      saveState();
+      showToast(state.aiConfig.shareHealthData ? '已授权杋嘻参考你的健康记录陪你聊～' : '已关闭健康数据参考，仅普通聊天哦', 'normal');
+      renderChatPage();
+    }
+
+    function clearChats() {
+      openConfirmModal('清空聊天记录？', '杋嘻不会难过哒，随时可以重新开始聊～', '清空', () => {
+        state.chats = [{ id: uid('c'), role: 'fanxi', time: toLocalTimeStr(), text: '新的一页开始啦！姐姐今天过得怎么样呀？🧸' }];
+        saveState();
+        renderChatPage();
+      }, true);
+    }
+
+    function buildHealthContextSummary() {
+      if (!state.aiConfig.shareHealthData) return '用户未授权读取健康数据，请仅进行自然温暖日常陪伴。';
+      const s = getTodaySummaryData();
+      return `今日数据摘要：最新体重=${s.latestWeight ? s.latestWeight.value + 'kg(' + s.latestWeight.date + ')' : '无'}; 今日饮食=${s.todayFoods.length}条约${s.kcal}kcal; 今日饮水=${s.todayWater}/${state.profile.waterGoalMl}ml; 今日睡眠=${s.todaySleep ? s.todaySleep.hours + '小时' : '无'}; 经期=${s.pStats.isInPeriod ? '经期第' + s.pStats.dayOfPeriod + '天' : '非经期'}; 习惯打卡=${s.doneHabits.length}/${state.habits.length}。`;
+    }
+
+    // 温柔本地智能互动引擎（支持关键词识别、状态关联与自然随机多变回复）
+    function generateLocalReply(userText) {
+      const nick = state.profile.nickname || '姐姐';
+      const s = getTodaySummaryData();
+      const t = userText.toLowerCase();
+      const pick = arr => arr[Math.floor(Math.random() * arr.length)];
+
+      if (/胖|重了|体重|秤/.test(t)) {
+        chatPoseTemp = 'happy';
+        return pick([
+          `可是${nick}还是很可爱呀！体重本来就会因为喝水、吃饭、睡没睡好变来变去的嘛。不要因为数字不开心哦！`,
+          `抱抱${nick}～秤上的数字才不能评价你有多好呢。杋嘻最在乎的是你今天开心不开心、舒服不舒服！`,
+        ]);
+      }
+      if (/痛|疼|经期|姨妈|不舒服|生病|发烧/.test(t)) {
+        chatPoseTemp = 'period';
+        return pick([
+          `呜呜……${nick}是不是不舒服呀？我抱着暖宝宝来陪你啦！先躺下来休息一会儿、喝点温水好不好？如果特别痛的话，我们一定要去找医生检查哦。`,
+          `心疼${nick}～今天什么都别硬撑啦，先把自己裹进小毯子里暖暖的。要是持续不舒服，记得及时看医生哦。`,
+        ]);
+      }
+      if (/吃|饿|饭|好吃|炸鸡|拉面|包饭|零食/.test(t)) {
+        chatPoseTemp = 'eat';
+        return pick([
+          `哇！${nick}今天吃得好开心呀！听得杋嘻都流口水了～吃饭是很幸福的事情，明天也继续好好吃饭吧！`,
+          `嘿嘿，能吃到喜欢的东西最棒啦！慢一点吃哦，杋嘻就坐在旁边陪着你一起吃～`,
+        ]);
+      }
+      if (/喝水|渴|水杯/.test(t)) {
+        chatPoseTemp = 'drink';
+        return `杋嘻举起淡蓝色小水杯啦！${nick}今天已经喝了 ${s.todayWater}ml 水咯，现在陪我咕噜咕噜喝两口温水吧～`;
+      }
+      if (/不想动|累|疲惫|烦|难过|哭|焦虑|压力|心情不好/.test(t)) {
+        chatPoseTemp = 'sleep';
+        return pick([
+          `那今天就先躺一会儿吧！什么都不做也没关系的，我陪${nick}一起窝在毯子里发呆休息。`,
+          `摸摸头～${nick}已经很努力啦。累了就停下来喘口气，不需要每一天都满分呀，杋嘻一直都在这里。`,
+        ]);
+      }
+      if (/晚安|睡了|困|睡觉/.test(t)) {
+        chatPoseTemp = 'pajama';
+        return pick([
+          `晚安呀${nick}～快把手机放下来钻进被窝吧。杋嘻换好睡衣守在小屋里，祝你做个甜甜的梦！`,
+          `困困啦～那我们一起闭上眼睛吧。明天醒来，杋嘻也依然在这里等你哦，晚安！`,
+        ]);
+      }
+      if (/可爱|喜欢|想你|亲亲|抱抱/.test(t)) {
+        chatPoseTemp = 'happy';
+        return `嘿嘿～听到${nick}这样说，杋嘻肚子上的小爱心都亮起来啦！我也最喜欢${nick}了，蹭蹭你～`;
+      }
+      chatPoseTemp = 'happy';
+      return pick([
+        `嗯嗯，杋嘻在认真听着呢！${nick}今天还有什么想跟我分享的小事吗？`,
+        `好呀好呀～只要是${nick}说的，杋嘻都爱听！对了，今天记得好好休息、喝口温水哦。`,
+        `（歪着小脑袋看你）那我们今天就慢慢来，陪着${nick}把每一件小事都过得暖暖的～`,
+      ]);
+    }
+
+    async function sendChatMessage(presetText = '') {
+      const inp = document.getElementById('chat-input');
+      const text = (presetText || (inp ? inp.value : '')).trim();
+      if (!text) return;
+      if (inp) inp.value = '';
+
+      state.chats.push({ id: uid('cu'), role: 'user', time: toLocalTimeStr(), text });
+      saveState();
+      renderChatPage();
+
+      let reply = '';
+      const useLocalOnly = state.aiConfig.mode === 'local';
+      const apiKey = (state.aiConfig.customApiKey || '').trim();
+
+      if (!useLocalOnly) {
+        try {
+          const url = `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${apiKey}`;
+          const systemInstruction = {
+            parts: [{
+              text: `你是「小狗熊杋嘻（Fanxi）」，一只超蓬松奶油白大圆脑袋、焦糖棕身体、肚子上有珊瑚粉大爱心的可爱小狗熊。
+性格：活泼、爱撒娇、有点小聪明偶尔耍小心思、爱吃爱睡爱陪用户。称呼用户为「${state.profile.nickname || '姐姐'}」。
+风格：自然温暖口语化，简短治愈（2-3句话），绝不像客服机器人。
+红线：严禁制造身材焦虑、严禁扣分或评价体重/热量超标；经期或疼痛时温柔安慰，严重疼痛提醒就医。
+${buildHealthContextSummary()}`
+            }]
+          };
+          const resp = await fetch(url, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({
+              systemInstruction,
+              contents: [{ role: 'user', parts: [{ text }] }],
+              generationConfig: { temperature: 0.85, maxOutputTokens: 200 }
+            })
+          });
+          if (resp.ok) {
+            const data = await resp.json();
+            reply = data?.candidates?.[0]?.content?.parts?.[0]?.text?.trim() || '';
+          }
+        } catch (e) {
+          // 自动无缝降级至本地温暖陪伴引擎
+        }
+      }
+
+      if (!reply) reply = generateLocalReply(text);
+      state.chats.push({ id: uid('cf'), role: 'fanxi', time: toLocalTimeStr(), text: reply });
+      addStars(2);
+      saveState();
+      renderChatPage();
+    }
+
+    /* ----------------------- 16. 页面 9：杋嘻养成小屋 ----------------------- */
+    function renderRoomPage() {
+      const fx = determineFanxiStatus();
+      const stars = state.fanxi.stars || 0;
+      const level = Math.floor(stars / 50) + 1;
+
+      document.getElementById('main-view').innerHTML = `
+        <div class="space-y-4">
+          <div class="flex items-center justify-between px-1">
+            <div>
+              <h2 class="text-lg font-extrabold text-cocoa flex items-center gap-1.5"><span>🧸</span> 杋嘻养成小屋</h2>
+              <p class="text-xs text-cocoa-muted">陪伴星光永不扣减，记录和互动都能解锁新装扮</p>
+            </div>
+            <div class="px-3 py-1.5 rounded-full bg-honey text-xs font-extrabold text-cocoa shadow-sm">Lv.${level} · ✨ ${stars}</div>
+          </div>
+
+          <!-- 小屋展示舞台 -->
+          <div class="cozy-card p-5 scene-day text-center space-y-3">
+            <span class="inline-block px-3 py-1 rounded-full bg-white/85 text-xs font-bold text-cocoa">${esc(fx.label)} · ${esc(fx.reason)}</span>
+            <div>${renderFanxiSVG(fx.pose, 175, true)}</div>
+            <!-- 互动按钮 -->
+            <div class="grid grid-cols-4 gap-2 pt-1">
+              <button onclick="roomInteract('happy','摸摸头～杋嘻舒服得眯起眼睛啦！')" class="py-2 rounded-2xl bg-white/85 text-xs font-bold text-cocoa shadow-sm active:scale-95">🤗 摸摸头</button>
+              <button onclick="roomInteract('drink','递上小水杯，一起喝口水吧！')" class="py-2 rounded-2xl bg-white/85 text-xs font-bold text-cocoa shadow-sm active:scale-95">💧 递水杯</button>
+              <button onclick="roomInteract('sleep','盖好软软的小毯子，暖烘烘～')" class="py-2 rounded-2xl bg-white/85 text-xs font-bold text-cocoa shadow-sm active:scale-95">🧺 盖毯子</button>
+              <button onclick="roomInteract('eat','分杋嘻一口好吃的，超满足！')" class="py-2 rounded-2xl bg-white/85 text-xs font-bold text-cocoa shadow-sm active:scale-95">🍙 陪她吃</button>
+            </div>
+          </div>
+
+          <!-- 换装与房间装饰 -->
+          <div class="cozy-card p-4 space-y-3">
+            <h3 class="text-sm font-extrabold text-cocoa">衣橱与房间装饰（实时同步全应用）</h3>
+            <div class="grid grid-cols-2 sm:grid-cols-3 gap-2.5">
+              ${WARDROBE_ITEMS.map(it => {
+                const owned = state.fanxi.unlocked.includes(it.id);
+                const equipped = it.type === 'wear' ? state.fanxi.equippedWear === it.id
+                  : it.type === 'blanket' ? state.fanxi.equippedBlanket === it.id
+                  : state.fanxi.equippedDecors.includes(it.id);
+                return `
+                  <button onclick="clickWardrobeItem('${it.id}')" class="p-3 rounded-2xl border text-left transition active:scale-95 ${equipped ? 'bg-pinkcozy-light border-pinkcozy-coral' : 'bg-cream-soft/75 border-pinkcozy/40'}">
+                    <div class="flex items-center justify-between">
+                      <span class="text-2xl">${it.icon}</span>
+                      <span class="text-[10px] font-bold px-2 py-0.5 rounded-full ${equipped ? 'bg-pinkcozy-coral text-white' : owned ? 'bg-mintcozy text-cocoa' : 'bg-honey text-cocoa'}">${equipped ? '已装备' : owned ? '穿戴' : `✨${it.cost}`}</span>
+                    </div>
+                    <div class="text-xs font-extrabold text-cocoa mt-1.5">${it.name}</div>
+                    <div class="text-[10px] text-cocoa-muted truncate">${it.desc}</div>
+                  </button>`;
+              }).join('')}
+            </div>
+          </div>
+
+          <!-- 暖心信件解锁 -->
+          <div class="cozy-card p-4 space-y-2.5">
+            <h3 class="text-sm font-extrabold text-cocoa">杋嘻写给你的信件</h3>
+            <div class="space-y-2">
+              ${FANXI_LETTERS.map(l => {
+                const ok = stars >= l.req;
+                return `
+                  <button onclick="${ok ? `openLetterModal('${l.id}')` : `showToast('再攒一点点星光就可以拆开这封信啦（需 ${l.req} 星光）','normal')`}" class="w-full p-3 rounded-2xl flex items-center justify-between ${ok ? 'bg-cream-soft hover:bg-pinkcozy-light/60' : 'bg-cream-soft/40 opacity-70'}">
+                    <span class="text-xs font-bold text-cocoa">${ok ? '💌' : '🔒'} ${l.title}</span>
+                    <span class="text-[10px] font-bold text-cocoa-muted">${ok ? '点击阅读' : `需 ${l.req} 星光`}</span>
+                  </button>`;
+              }).join('')}
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    function roomInteract(pose, msg) {
+      state.fanxi.customMoodPose = pose;
+      addStars(2);
+      saveState();
+      showToast(msg, 'mint');
+      renderRoomPage();
+    }
+
+    function clickWardrobeItem(id) {
+      const it = WARDROBE_ITEMS.find(x => x.id === id);
+      if (!it) return;
+      if (!state.fanxi.unlocked.includes(id)) {
+        if (state.fanxi.stars < it.cost) {
+          showToast(`星光还差 ${it.cost - state.fanxi.stars} 颗哦，多来记录或聊天就能攒到啦～`, 'normal');
+          return;
+        }
+        state.fanxi.stars -= it.cost;
+        state.fanxi.unlocked.push(id);
+        showToast(`解锁了「${it.name}」啦！`, 'mint');
+      }
+      if (it.type === 'wear') state.fanxi.equippedWear = id;
+      else if (it.type === 'blanket') state.fanxi.equippedBlanket = id;
+      else {
+        const idx = state.fanxi.equippedDecors.indexOf(id);
+        if (idx >= 0) state.fanxi.equippedDecors.splice(idx, 1);
+        else state.fanxi.equippedDecors.push(id);
+      }
+      saveState();
+      renderRoomPage();
+    }
+
+    function openLetterModal(id) {
+      const l = FANXI_LETTERS.find(x => x.id === id);
+      if (!l) return;
+      openModal(`
+        <div class="space-y-3 text-center">
+          <div class="text-3xl">💌</div>
+          <h3 class="font-cute text-lg text-cocoa">${l.title}</h3>
+          <p class="text-sm text-cocoa leading-relaxed text-left bg-cream-soft p-4 rounded-2xl">${l.text}</p>
+          <button onclick="closeModal()" class="w-full py-2.5 rounded-2xl bg-pinkcozy-coral text-white font-bold text-sm">收进心里</button>
+        </div>
+      `);
+    }
+
+    /* ----------------------- 17. 页面 10：数据统计 ----------------------- */
+    function renderStatsPage() {
+      const today = toLocalDateStr();
+      const days7 = Array.from({ length: 7 }, (_, i) => addDays(today, i - 6));
+      const hasAnyData = state.weights.length || state.foods.length || state.waters.length || state.sleeps.length;
+
+      document.getElementById('main-view').innerHTML = `
+        <div class="space-y-4">
+          <div class="px-1">
+            <h2 class="text-lg font-extrabold text-cocoa flex items-center gap-1.5"><span>📈</span> 数据统计汇总</h2>
+            <p class="text-xs text-cocoa-muted">仅基于你的真实记录生成，无数据绝不画假曲线</p>
+          </div>
+          ${!hasAnyData ? `
+            <div class="cozy-card p-10 text-center space-y-2">
+              <div class="text-4xl">📊</div>
+              <p class="text-sm font-bold text-cocoa">还没有足够的记录生成图表哦</p>
+              <p class="text-xs text-cocoa-muted">去记一笔体重、饮食、饮水或睡眠，统计图就会慢慢长出来啦～</p>
+            </div>
+          ` : `
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-3">
+              <div class="cozy-card p-4 space-y-2">
+                <h3 class="text-sm font-extrabold text-cocoa">近 7 日热量估算 (kcal)</h3>
+                <div class="h-48"><canvas id="stFoodChart"></canvas></div>
+              </div>
+              <div class="cozy-card p-4 space-y-2">
+                <h3 class="text-sm font-extrabold text-cocoa">近 7 日睡眠时长 (小时)</h3>
+                <div class="h-48"><canvas id="stSleepChart"></canvas></div>
+              </div>
+            </div>
+          `}
+        </div>
+      `;
+
+      if (hasAnyData) {
+        const fc = document.getElementById('stFoodChart');
+        if (fc) {
+          activeCharts.stFood = new Chart(fc, {
+            type: 'bar',
+            data: {
+              labels: days7.map(d => d.slice(5)),
+              datasets: [{ label: '估算热量', data: days7.map(d => Math.round(state.foods.filter(f => f.date === d).reduce((s, f) => s + Number(f.kcal || 0), 0))), backgroundColor: '#FFD9E2', borderRadius: 8 }]
+            },
+            options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { display: false } } }
+          });
+        }
+        const sc = document.getElementById('stSleepChart');
+        if (sc) {
+          activeCharts.stSleep = new Chart(sc, {
+            type: 'line',
+            data: {
+              labels: days7.map(d => d.slice(5)),
+              datasets: [{ label: '睡眠小时', data: days7.map(d => state.sleeps.find(x => x.date === d)?.hours || null), borderColor: '#9D7EE0', tension: 0.35, spanGaps: true }]
+            },
+            options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { display: false } } }
+          });
+        }
+      }
+    }
+
+    /* ----------------------- 18. 页面 11：提醒设置 ----------------------- */
+    function renderRemindersPage() {
+      const supported = 'Notification' in window;
+      const perm = supported ? Notification.permission : 'unsupported';
+      const permText = { granted: '已开启浏览器通知 ✅', denied: '已被浏览器拒绝 ❌（可在浏览器设置中重新允许）', default: '尚未授权通知权限', unsupported: '当前浏览器不支持系统通知' }[perm];
+
+      document.getElementById('main-view').innerHTML = `
+        <div class="space-y-4">
+          <div class="flex items-center justify-between px-1">
+            <div>
+              <h2 class="text-lg font-extrabold text-cocoa flex items-center gap-1.5"><span>🔔</span> 提醒设置</h2>
+              <p class="text-xs text-cocoa-muted">温柔不打扰，随时开启或关闭</p>
+            </div>
+            <button onclick="openAddReminderModal()" class="px-3 py-1.5 rounded-full bg-pinkcozy-coral text-white text-xs font-bold">+ 自定义提醒</button>
+          </div>
+
+          <div class="cozy-card p-4 bg-skycozy-light/70 border-skycozy space-y-2.5">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <div class="text-xs font-bold text-cocoa">通知权限状态：${permText}</div>
+              <div class="flex gap-2">
+                ${supported && perm !== 'granted' ? `<button onclick="requestNotifyPerm()" class="px-3 py-1.5 rounded-full bg-skycozy-deep text-white text-xs font-bold">申请通知权限</button>` : ''}
+                <button onclick="testReminder()" class="px-3 py-1.5 rounded-full bg-white text-cocoa text-xs font-bold border border-skycozy">立即测试一条</button>
+              </div>
+            </div>
+            <p class="text-[11px] text-cocoa-muted leading-relaxed">
+              <strong>坦诚说明：</strong>纯网页版受限于浏览器（尤其 iPhone Safari）机制，关闭网页后无法保证后台推送通知。但在应用保持打开期间，前台定时器与杋嘻可爱弹窗都会准时工作哦。
+            </p>
+          </div>
+
+          <div class="space-y-2.5">
+            ${state.reminders.map(r => `
+              <div class="cozy-card p-4 flex items-center justify-between gap-3">
+                <div class="min-w-0">
+                  <div class="text-sm font-extrabold text-cocoa">${esc(r.title)} <span class="text-xs font-bold text-pinkcozy-deep ml-1">${r.time}</span></div>
+                  <p class="text-[11px] text-cocoa-muted truncate">${esc(r.note || '')}</p>
+                </div>
+                <div class="flex items-center gap-2 shrink-0">
+                  <input type="time" value="${r.time}" onchange="updateReminderTime('${r.id}', this.value)" class="px-2 py-1 rounded-xl bg-cream-soft text-xs font-bold text-cocoa outline-none" />
+                  <button onclick="toggleReminder('${r.id}')" class="w-12 h-7 rounded-full p-1 transition ${r.enabled ? 'bg-mintcozy-deep' : 'bg-cream-soft'}">
+                    <div class="w-5 h-5 rounded-full bg-white shadow transition-transform ${r.enabled ? 'translate-x-5' : ''}"></div>
+                  </button>
+                  ${r.type === 'custom' ? `<button onclick="state.reminders=state.reminders.filter(x=>x.id!=='${r.id}');saveState();renderRemindersPage();" class="text-pinkcozy-coral p-1"><i data-lucide="trash-2" class="w-3.5 h-3.5"></i></button>` : ''}
+                </div>
+              </div>
+            `).join('')}
+          </div>
+        </div>
+      `;
+      refreshIcons();
+    }
+
+    function requestNotifyPerm() {
+      if (!('Notification' in window)) return;
+      Notification.requestPermission().then(() => renderRemindersPage());
+    }
+    function toggleReminder(id) {
+      const r = state.reminders.find(x => x.id === id);
+      if (r) { r.enabled = !r.enabled; saveState(); renderRemindersPage(); }
+    }
+    function updateReminderTime(id, t) {
+      const r = state.reminders.find(x => x.id === id);
+      if (r) { r.time = t; saveState(); }
+    }
+    function testReminder() {
+      showToast('叮咚～这是杋嘻的测试提醒：记得喝一口温水哦！', 'sky');
+      if ('Notification' in window && Notification.permission === 'granted') {
+        new Notification('🧸 杋嘻的健康小屋', { body: '叮咚～记得喝一口温水，好好照顾自己哦！' });
+      }
+    }
+    function openAddReminderModal() {
+      openModal(`
+        <div class="space-y-3">
+          <h3 class="font-extrabold text-base text-cocoa">新增自定义提醒</h3>
+          <input id="rm-title" placeholder="提醒标题，如：吃维生素" class="w-full px-3.5 py-2.5 rounded-2xl bg-cream-soft border border-pinkcozy/60 text-sm outline-none" />
+          <input id="rm-time" type="time" value="14:00" class="w-full px-3.5 py-2.5 rounded-2xl bg-cream-soft border border-pinkcozy/60 text-sm font-bold outline-none" />
+          <input id="rm-note" placeholder="温柔备注内容" class="w-full px-3.5 py-2.5 rounded-2xl bg-cream-soft border border-pinkcozy/60 text-sm outline-none" />
+          <button onclick="const t=document.getElementById('rm-title').value.trim(); if(t){state.reminders.push({id:uid('rm'),type:'custom',title:t,time:document.getElementById('rm-time').value,note:document.getElementById('rm-note').value,enabled:true});saveState();closeModal();renderRemindersPage();}" class="w-full py-2.5 rounded-2xl bg-pinkcozy-coral text-white font-bold text-sm">保存提醒</button>
+        </div>
+      `);
+    }
+
+    // 前台定时检测提醒
+    setInterval(() => {
+      const now = new Date();
+      const t = toLocalTimeStr(now);
+      const d = toLocalDateStr(now);
+      state.reminders.forEach(r => {
+        if (!r.enabled || r.time !== t) return;
+        const key = `${r.id}_${d}_${t}`;
+        if (state.lastNotified[key]) return;
+        state.lastNotified[key] = true;
+        saveState();
+        showToast(`${r.title}：${r.note || '杋嘻来提醒你啦～'}`, 'sky');
+        if ('Notification' in window && Notification.permission === 'granted') {
+          new Notification(`🧸 ${r.title}`, { body: r.note || '杋嘻来提醒你啦～' });
+        }
+      });
+    }, 30000);
+
+    /* ----------------------- 19. 页面 12：用户设置与数据隐私 ----------------------- */
+    function renderSettingsPage() {
+      const p = state.profile;
+      const ai = state.aiConfig;
+      document.getElementById('main-view').innerHTML = `
+        <div class="space-y-4">
+          <div class="px-1">
+            <h2 class="text-lg font-extrabold text-cocoa flex items-center gap-1.5"><span>⚙️</span> 设置与数据隐私</h2>
+            <p class="text-xs text-cocoa-muted">你的健康数据默认只保存在当前设备本地</p>
+          </div>
+
+          <div class="cozy-card p-4 space-y-3">
+            <h3 class="text-sm font-extrabold text-cocoa">基础资料</h3>
+            <div class="grid grid-cols-2 gap-2.5">
+              <div><label class="text-[11px] font-bold text-cocoa-muted">昵称</label><input id="st-nick" value="${esc(p.nickname)}" class="w-full mt-1 px-3 py-2 rounded-2xl bg-cream-soft border border-pinkcozy/60 text-sm font-semibold" /></div>
+              <div><label class="text-[11px] font-bold text-cocoa-muted">身高 (cm)</label><input id="st-h" type="number" value="${esc(p.heightCm)}" placeholder="计算BMI用" class="w-full mt-1 px-3 py-2 rounded-2xl bg-cream-soft border border-pinkcozy/60 text-sm font-semibold" /></div>
+              <div><label class="text-[11px] font-bold text-cocoa-muted">目标体重 (kg 可选)</label><input id="st-tw" type="number" step="0.1" value="${esc(p.targetWeight)}" class="w-full mt-1 px-3 py-2 rounded-2xl bg-cream-soft border border-pinkcozy/60 text-sm font-semibold" /></div>
+              <div><label class="text-[11px] font-bold text-cocoa-muted">饮水目标 (ml)</label><input id="st-wg" type="number" step="100" value="${p.waterGoalMl}" class="w-full mt-1 px-3 py-2 rounded-2xl bg-cream-soft border border-pinkcozy/60 text-sm font-semibold" /></div>
+            </div>
+            <button onclick="saveProfileSettings()" class="w-full py-2.5 rounded-2xl bg-pinkcozy-coral text-white font-bold text-sm shadow-pill">保存资料</button>
+          </div>
+
+          <!-- 自定义杋嘻图片 -->
+          <div class="cozy-card p-4 space-y-2.5">
+            <h3 class="text-sm font-extrabold text-cocoa">杋嘻外观偏好</h3>
+            <div class="flex flex-wrap items-center gap-2">
+              <label class="px-3.5 py-2 rounded-2xl bg-cream-soft hover:bg-pinkcozy-light text-xs font-bold text-cocoa cursor-pointer">
+                上传自定义杋嘻图片
+                <input type="file" accept="image/*" class="hidden" onchange="handleAvatarUpload(this)" />
+              </label>
+              <button onclick="state.profile.useCustomAvatar=false;state.profile.customAvatar='';saveState();showToast('已恢复默认动态 SVG 杋嘻！','mint');renderSettingsPage();" class="px-3.5 py-2 rounded-2xl bg-mintcozy-light text-xs font-bold text-cocoa">恢复默认动态杋嘻</button>
+            </div>
+          </div>
+
+          <!-- AI 与隐私设置 -->
+          <div class="cozy-card p-4 space-y-3">
+            <h3 class="text-sm font-extrabold text-cocoa">杋嘻 AI 对话设置</h3>
+            <select id="st-aimode" onchange="state.aiConfig.mode=this.value;saveState();" class="w-full px-3 py-2 rounded-2xl bg-cream-soft border border-pinkcozy/60 text-sm font-semibold">
+              <option value="auto" ${ai.mode === 'auto' ? 'selected' : ''}>自动（优先 Gemini AI，失败切本地）</option>
+              <option value="local" ${ai.mode === 'local' ? 'selected' : ''}>仅使用本地温暖陪伴模式（离线可用）</option>
+            </select>
+            <input id="st-aikey" type="password" value="${esc(ai.customApiKey)}" placeholder="可选：填入备用 Gemini API Key（仅存本地）" onchange="state.aiConfig.customApiKey=this.value.trim();saveState();showToast('API Key 已保存在本地','normal');" class="w-full px-3.5 py-2 rounded-2xl bg-cream-soft border border-pinkcozy/60 text-xs outline-none" />
+          </div>
+
+          <!-- 备份与隐私 -->
+          <div class="cozy-card p-4 space-y-3">
+            <h3 class="text-sm font-extrabold text-cocoa">数据备份与隐私说明</h3>
+            <p class="text-[11px] text-cocoa-muted leading-relaxed">所有个人健康记录均默认保存在当前设备浏览器本地（localStorage），不会上传到任何第三方服务器。建议定期导出 JSON 备份。</p>
+            <div class="grid grid-cols-2 gap-2">
+              <button onclick="exportJSON()" class="py-2.5 rounded-2xl bg-skycozy-light text-cocoa text-xs font-bold">导出 JSON 备份</button>
+              <label class="py-2.5 rounded-2xl bg-mintcozy-light text-cocoa text-xs font-bold text-center cursor-pointer">
+                导入 JSON 恢复
+                <input type="file" accept=".json" class="hidden" onchange="importJSON(this)" />
+              </label>
+              <button onclick="exportCSV()" class="py-2.5 rounded-2xl bg-honey/70 text-cocoa text-xs font-bold">导出 CSV 表格</button>
+              <button onclick="confirmClearAll()" class="py-2.5 rounded-2xl bg-pinkcozy-light text-pinkcozy-deep text-xs font-bold">清空全部数据</button>
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    function saveProfileSettings() {
+      state.profile.nickname = document.getElementById('st-nick').value.trim() || '姐姐';
+      state.profile.heightCm = document.getElementById('st-h').value.trim();
+      state.profile.targetWeight = document.getElementById('st-tw').value.trim();
+      state.profile.waterGoalMl = Math.max(500, Number(document.getElementById('st-wg').value || 1800));
+      saveState();
+      showToast('资料已保存好啦～', 'mint');
+    }
+
+    function handleAvatarUpload(input) {
+      const file = input.files?.[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = e => {
+        const img = new Image();
+        img.onload = () => {
+          const canvas = document.createElement('canvas');
+          const max = 260;
+          const scale = Math.min(1, max / Math.max(img.width, img.height));
+          canvas.width = img.width * scale;
+          canvas.height = img.height * scale;
+          canvas.getContext('2d').drawImage(img, 0, 0, canvas.width, canvas.height);
+          state.profile.customAvatar = canvas.toDataURL('image/png', 0.85);
+          state.profile.useCustomAvatar = true;
+          saveState();
+          showToast('已换上你的自定义杋嘻图片啦！', 'mint');
+          renderSettingsPage();
+        };
+        img.src = e.target.result;
+      };
+      reader.readAsDataURL(file);
+    }
+
+    function exportJSON() {
+      const blob = new Blob([JSON.stringify(state, null, 2)], { type: 'application/json' });
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(blob);
+      a.download = `fanxi_health_backup_${toLocalDateStr()}.json`;
+      a.click();
+      showToast('已导出完整 JSON 备份！', 'sky');
+    }
+
+    function importJSON(input) {
+      const file = input.files?.[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = e => {
+        try {
+          const parsed = JSON.parse(e.target.result);
+          if (!parsed || typeof parsed !== 'object' || !parsed.profile) throw new Error('invalid');
+          state = { ...structuredClone(DEFAULT_STATE), ...parsed };
+          saveState();
+          showToast('备份已成功恢复！', 'mint');
+          navigate('home');
+        } catch (err) {
+          showToast('备份文件格式好像不对哦，未覆盖现有数据。', 'warn');
+        }
+      };
+      reader.readAsText(file);
+    }
+
+    function exportCSV() {
+      const rows = [['类型', '日期', '时间/餐次', '内容', '数值']];
+      state.weights.forEach(w => rows.push(['体重', w.date, w.time, w.note || '', `${w.value}kg`]));
+      state.foods.forEach(f => rows.push(['饮食', f.date, f.meal, f.name, `${Math.round(f.kcal)}kcal(估算)`]));
+      state.waters.forEach(w => rows.push(['饮水', w.date, w.time, '饮水', `${w.ml}ml`]));
+      state.periods.forEach(p => rows.push(['经期', p.start, p.end || '进行中', '经期记录', '']));
+      const csv = '\uFEFF' + rows.map(r => r.map(v => `"${String(v).replace(/"/g, '""')}"`).join(',')).join('\n');
+      const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(blob);
+      a.download = `fanxi_health_records_${toLocalDateStr()}.csv`;
+      a.click();
+      showToast('已导出 CSV 表格！', 'sky');
+    }
+
+    function confirmClearAll() {
+      openConfirmModal('确认清空全部数据？', '所有体重、经期、饮食、饮水、日记与聊天记录都会被清空，建议先导出备份哦。', '确认清空', () => {
+        localStorage.removeItem(STORAGE_KEY);
+        state = structuredClone(DEFAULT_STATE);
+        saveState();
+        showToast('已恢复到干净的初始状态', 'normal');
+        navigate('home');
+      }, true);
+    }
+
+    /* ----------------------- 启动应用 ----------------------- */
+    window.addEventListener('DOMContentLoaded', () => {
+      navigate('home');
+    });
+  </script>
+</body>
+</html>
